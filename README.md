@@ -454,17 +454,3 @@ Time includes Gemini latency on the free tier, which varies from run to run, and
 Offline (rule-based agent, no API keys, run in CI): 30/30 tuned and 11/11 blind cases that need no LLM.
 `tests/` (138 tests) pins every scenario's diagnosis, breaks each guard rule on purpose, scripts both agent
 modes with a fake LLM, and simulates a Langfuse outage and a server restart.
-
-## Features that could be added
-
-This is a proof of concept for the task as set. Features it could grow into:
-
-- **Real partner APIs.** Swap the simulated `PartnerNetwork` for the real Xindus, airline (Cargo-IMP/IATA),
-  customs broker and FedEx Track APIs; everything downstream stays the same.
-- **Proactive alerts.** Run the diagnosis on every live shipment and message the customer *before* they ask.
-- **Partner follow-ups.** Send the approved partner drafts, read the replies and add them as new evidence.
-- **Delay rules learned from data.** Expected hours per lane, airline and season from past shipments instead of
-  hand-set numbers.
-- **More channels and languages.** WhatsApp Business and email front ends; Hindi and Hinglish replies.
-- **Login on the ops console** and a job queue in front of the agent.
-- **Evals from real tickets.** Every edit a person makes to a draft becomes a new test case.
