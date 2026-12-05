@@ -11,6 +11,12 @@ Review = Callable[[Verdict], list[str]]
 
 MAX_REVISIONS = 1  # one fix-up attempt; if the agent still fails, the case goes to a human
 
+# Every LLM call is bounded, so one silent server can never hang a customer's case (it once hung an eval run
+# for 50 minutes). Both agents use these limits; worst case one message waits about 5.5 minutes, then the
+# pipeline falls back (template reply, or a person).
+ATTEMPT_TIMEOUT_S = 75   # one call
+MAX_RETRIES = 3          # after the first attempt: 4 attempts at most
+
 
 class AgentError(RuntimeError):
     """The agent could not produce a verdict (refusal, turn limit, API error)."""

@@ -423,25 +423,40 @@ async def record_async() -> None:
 
 
 # ---- 3. build -----------------------------------------------------------------------------------------
+MAX_CAPTION_CHARS = 50
+
+
+def caption_lines(text: str) -> list[list[str]]:
+    """Split a sentence into one-line captions: break at clause ends first, then split a long clause into
+    near-equal parts, then join short neighbours, so no caption is a lone word flashing past."""
+    clauses = [c.split() for c in re.split(r"(?<=[,.:;?!])\s+", text) if c.strip()]
+    parts: list[list[str]] = []
+    for words in clauses:
+        n = -(-len(" ".join(words)) // MAX_CAPTION_CHARS)        # lines this clause needs
+        size = -(-len(words) // n)
+        parts += [words[i:i + size] for i in range(0, len(words), size)]
+    lines: list[list[str]] = []
+    for part in parts:
+        if lines and len(" ".join(lines[-1] + part)) <= MAX_CAPTION_CHARS and (
+                len(" ".join(part)) < 18 or len(" ".join(lines[-1])) < 18):
+            lines[-1] = lines[-1] + part
+        else:
+            lines.append(part)
+    return lines
+
+
 def srt_time(t: float) -> str:
     h, m, s = int(t // 3600), int(t % 3600 // 60), t % 60
     return f"{h:02d}:{m:02d}:{int(s):02d},{int((s % 1) * 1000):03d}"
 
 
 def captions(timeline: list[dict], durations: dict) -> str:
-    """One caption per clause chunk (max ~11 words), timed in proportion to its length within the sentence."""
+    """One caption per clause chunk (one line, at most ~50 characters so the large font fits the width),
+    timed in proportion to its length within the sentence."""
     out, n = [], 1
     for row in timeline:
         dur = durations[row["key"]]
-        words = row["text"].split()
-        chunks, cur = [], []
-        for w in words:
-            cur.append(w)
-            if len(cur) >= 11 or (len(cur) >= 5 and re.search(r"[,.:;?]$", w)):
-                chunks.append(cur)
-                cur = []
-        if cur:
-            chunks.append(cur)
+        chunks = caption_lines(row["text"])
         total = sum(len(" ".join(c)) for c in chunks)
         t = row["start"]
         for c in chunks:
@@ -474,15 +489,15 @@ def build() -> None:
     mix = "".join(f"[a{i}]" for i in range(n)) + f"amix=inputs={n}:normalize=0,volume=1.0[aout]"
     (WORK / "captions.srt").write_text(captions(
         [{**r, "start": r["start"] - first} for r in data["timeline"]], durations))
-    # Captions live in their own dark band under the app (1920x1080 app + 120 px band), so they never cover
-    # the UI and always sit centred. SRT is laid out on a 384x288 canvas scaled to the frame: the band is the
-    # bottom ~29 units, so a 10-unit font with MarginV=9 sits in its middle.
-    style = ("FontName=Helvetica Neue,FontSize=10,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
-             "BorderStyle=1,Outline=0,Shadow=0,MarginV=9,MarginL=10,MarginR=10,Alignment=2,WrapStyle=2")
+    # Layout (16:9): the app, scaled to 1664x936, sits framed on a dark canvas; the captions get the band under
+    # it (y 960-1080), so they never cover the UI. Large bold white text on the dark band reads on a phone.
+    # SRT is laid out on a 384x288 canvas scaled to the frame (3.75 px a unit): a 13-unit font is ~49 px.
+    style = ("FontName=Helvetica Neue,Bold=1,FontSize=13,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
+             "BorderStyle=1,Outline=0,Shadow=0,MarginV=10,MarginL=8,MarginR=8,Alignment=2,WrapStyle=2")
     out = OUT / "xindus_wismo_demo.mp4"
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(WORK / "frames.txt"),
            *inputs, "-filter_complex",
-           ";".join(filters) + ";" + mix + f";[0:v]fps=30,scale=1920:1080:flags=lanczos,pad=1920:1200:0:0:color=0x0f172a,format=yuv420p,"
+           ";".join(filters) + ";" + mix + f";[0:v]fps=30,scale=1664:936:flags=lanczos,pad=1920:1080:128:20:color=0x0f172a,format=yuv420p,"
            f"subtitles='{WORK / 'captions.srt'}':force_style='{style}'[vout]",
            "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(out)]

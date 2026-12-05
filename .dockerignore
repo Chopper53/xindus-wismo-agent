@@ -4,3 +4,9 @@
 __pycache__
 .pytest_cache
 data/wismo.db
+.mypy_cache
+.ruff_cache
+.claude
+.DS_Store
+# demo video tooling, renders and model weights: not part of the app
+demo_video

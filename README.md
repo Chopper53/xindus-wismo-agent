@@ -3,7 +3,7 @@
 **Demo (6 min, narrated):** live chats from the customer's side, the support inbox, the technical view and the
 evals, including the false-negative hunt (sarcasm, Hinglish and a follow-up all reaching a person, from 2:57).
 
-https://github.com/user-attachments/assets/1482cc6f-3682-4128-923e-29d0157a2b46
+https://github.com/user-attachments/assets/88381250-b8a2-41a2-8089-0666e5d83c78
 
 **In one minute.** A customer asks where their parcel is. Plain code asks four partners, rebuilds one
 timeline and decides what is true (status, bottleneck, what we don't know). An LLM only *words* the answer,
@@ -97,7 +97,7 @@ Dependencies point one way: `domain` ← `partners` ← `diagnosis` ← `agent` 
 | Path | What it does |
 |---|---|
 | `config/rules.yaml` | Every business rule: expected hours between steps, stale-feed limits, who to chase, routing policy |
-| `data/shipments.json` | 20 mock shipments (generated) |
+| `data/shipments.json` | 24 mock shipments (generated) |
 | `wismo/router.py` | The front door: Jev decides the intent (typed, Pydantic-validated), plain code picks the path; fixed replies |
 | `wismo/domain.py` | The shared types: milestones, statuses, evidence, verdict, decision, parcel task |
 | `wismo/partners.py` | Simulated partner APIs + adapters (codes, time zones); tidies messy numbers; keeps unknown codes |
@@ -105,7 +105,7 @@ Dependencies point one way: `domain` ← `partners` ← `diagnosis` ← `agent` 
 | `wismo/agent/prompts.py` | System prompt per mode, versioned (`PROMPT_VERSION` is sent to Langfuse) |
 | `wismo/agent/tools.py` | The agent's read-only tools and their strict JSON schemas, per mode |
 | `wismo/agent/gemini_agent.py` | Gemini tool-use loop (ends when the guard accepts `submit_verdict`); every call has a timeout, retries and a deadline |
-| `wismo/agent/llm_agent.py` | Same loop on Claude |
+| `wismo/agent/claude_agent.py` | Same loop on Claude (same time limit and retries) |
 | `wismo/agent/rule_agent.py` | Same contract, fixed templates: the no-LLM writer, offline mode and fallback |
 | `wismo/guard/checks.py` | Sanity checks on the verdict |
 | `wismo/guard/routing.py` | Two decisions: the reply (auto-send unless critical) and the parcel task |
@@ -140,7 +140,7 @@ audit every Gemini call: the full input (system prompt + whole conversation) and
 `gemini-call-N` generation, with token usage, plus tool, guardrail and routing observations and scores
 (`route`, `checks_passed`, `auto_sent`, `revised_by_guard`, `decision`, `llm_calls`). Traces are tagged with the
 session, case id and agent mode; each generation carries the prompt version. The queue's header shows the
-auto-send rate, LLM calls, tokens and time per case. **Scenarios** lists the 20 mock shipments with each partner's raw feed and a Run button;
+auto-send rate, LLM calls, tokens and time per case. **Scenarios** lists the 24 mock shipments with each partner's raw feed and a Run button;
 **Partner APIs** shows each endpoint, its key, its time zone, and how its codes map to our milestones.
 
 ## Why an agent, and why mostly one LLM call
@@ -262,7 +262,7 @@ sometimes the air waybill. Any of them resolves to the shipment, and each partne
 - A stale feed is different from "no movement".
 - "XD-1006" is incomplete: say so, never guess the closest real number.
 
-**8. Fallback, not failure.** Every Gemini call is bounded: 75 s per attempt, up to 3 retries with a short
+**8. Fallback, not failure.** Every LLM call (Gemini or Claude) is bounded: 75 s per attempt, up to 3 retries with a short
 back-off on a timeout, a dropped connection or an overload answer, and 5.5 minutes in all. A silent Gemini
 server once hung an eval run for 50 minutes; now it cannot hang a customer's case. If the LLM still errors,
 refuses or runs out of turns, the rule-based agent answers,

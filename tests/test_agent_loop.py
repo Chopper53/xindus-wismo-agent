@@ -6,7 +6,7 @@ from the case file code built, so a normal enquiry is one LLM call).
 
 from types import SimpleNamespace as NS
 
-from wismo.agent.llm_agent import ClaudeAgent
+from wismo.agent.claude_agent import ClaudeAgent
 from wismo.agent.rule_agent import RuleAgent
 from wismo.agent.tools import Investigation
 from wismo.config import Rules

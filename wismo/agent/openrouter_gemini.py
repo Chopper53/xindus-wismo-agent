@@ -5,7 +5,8 @@ translates Gemini's messages and tools to OpenRouter's (OpenAI-style) chat forma
 back into Gemini's types. So the agent loop, the guard, the traces and the timeout/retry policy in
 `gemini_agent.py` are unchanged; only the transport differs.
 
-  GEMINI_VIA=openrouter        use it (the default when there is no GEMINI_API_KEY but an OPENROUTER_API_KEY)
+  GEMINI_VIA=openrouter        use it (or WISMO_PROVIDER=gemini with no GEMINI_API_KEY); an OpenRouter key
+                               alone only turns on the Jev router, not this
   OPENROUTER_GEMINI_MODEL      default google/gemini-3-flash-preview
 """
 

@@ -16,7 +16,7 @@ import anthropic
 from .. import tracing
 from ..config import AGENT_MODE, EFFORT, MAX_AGENT_TURNS, MODEL
 from ..domain import Verdict
-from .base import MAX_REVISIONS, AgentError, Review, rejection, submit_outcome
+from .base import ATTEMPT_TIMEOUT_S, MAX_RETRIES, MAX_REVISIONS, AgentError, Review, rejection, submit_outcome
 from .prompts import NUDGE, PROMPT_VERSION, SYSTEM_PROMPTS, user_prompt
 from .tools import Investigation, tool_schemas
 
@@ -42,7 +42,8 @@ class ClaudeAgent:
     name = "claude"
 
     def __init__(self, client: anthropic.Anthropic | None = None, mode: str = AGENT_MODE):
-        self.client = client or anthropic.Anthropic()
+        # Same limits as Gemini: the SDK retries timeouts, rate limits and overloads with its own back-off.
+        self.client = client or anthropic.Anthropic(timeout=ATTEMPT_TIMEOUT_S, max_retries=MAX_RETRIES)
         self.mode, self.system, self.tools = mode, SYSTEM_PROMPTS[mode], tool_schemas(mode)
 
     def run(self, message: str, investigation: Investigation, reference: str | None = None,

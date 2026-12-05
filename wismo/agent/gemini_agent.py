@@ -23,17 +23,14 @@ from google.genai import errors, types
 from .. import tracing
 from ..config import AGENT_MODE, GEMINI_MODEL, MAX_AGENT_TURNS, gemini_via
 from ..domain import Verdict
-from .base import MAX_REVISIONS, AgentError, Review, rejection, submit_outcome
+from .base import ATTEMPT_TIMEOUT_S, MAX_RETRIES, MAX_REVISIONS, AgentError, Review, rejection, submit_outcome
 from .prompts import NUDGE, PROMPT_VERSION, SYSTEM_PROMPTS, user_prompt
 from .tools import Investigation, tool_schemas
 
-# Every Gemini call is bounded, so one silent server can never hang a customer's case (it once hung an eval run
-# for 50 minutes). An attempt that times out, drops the connection or gets a rate-limit / overload answer is
-# retried with a short back-off; when the retries or the total budget run out, AgentError is raised and the
-# pipeline falls back (template reply, or a person). Worst case one message waits about 5.5 minutes.
+# Bounded calls (limits in base.py): an attempt that times out, drops the connection or gets a rate-limit /
+# overload answer is retried with a short back-off; when the retries or the total budget run out, AgentError
+# is raised and the pipeline falls back.
 RETRY_CODES = {408, 429, 500, 502, 503, 504}  # timeout, rate limit, overloaded: worth retrying
-ATTEMPT_TIMEOUT_S = 75   # one call
-MAX_RETRIES = 3          # after the first attempt: 4 attempts at most
 BACKOFF_S = (2, 4, 8)    # wait before retry 1, 2, 3
 TOTAL_WAIT_S = 330       # the whole call, retries and waits included (5.5 min)
 MIN_ATTEMPT_S = 10       # don't start an attempt with less time than this left

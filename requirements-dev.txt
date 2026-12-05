@@ -1,5 +1,6 @@
 # Checks run in CI (not needed to run the app).
 -r requirements.txt
+pytest>=8.0
 ruff>=0.17
 mypy>=2.4
 types-PyYAML

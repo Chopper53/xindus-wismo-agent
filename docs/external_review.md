@@ -16,7 +16,7 @@ when the shipment data cannot be trusted'."
 | 5 | Confirmed handover then 5 days with no scan isn't covered | Wrong: XD-10012 (FedEx picked up, feed stale 5+ days); our summary to it left that out | Dispute |
 | 6 | Repeated messages could create duplicate partner chases | True: only one case per shipment per chat. Now one open chase per shipment across all chats | **Accept: fixed** |
 | 7 | Anyone with a number sees the full journey | True of every tracking page; drafts for the seller and partner are never shown to the customer. Needs auth before production | Accept (prod) |
-| 8 | Repo not pushed | True: deliverable | **Accept: do before walkthrough** |
+| 8 | Repo not pushed | True: deliverable | **Accept: done** (private GitHub repo) |
 | – | Cut the tech dashboard, Langfuse, the router | Partly disagree: the tech view is how we prove every claim traces back; the router is what keeps LLM calls at 0.7 a case. Agree not to spend walkthrough time on them | Dispute |
 
 **Should the scorer use an LLM judge?** Both reviews agree: no. Deterministic checks gate; an LLM judge could

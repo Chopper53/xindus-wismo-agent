@@ -79,7 +79,7 @@ def build_agent(provider: str | None):
         from .agent.gemini_agent import GeminiAgent
         return GeminiAgent()
     if provider == "claude":
-        from .agent.llm_agent import ClaudeAgent
+        from .agent.claude_agent import ClaudeAgent
         return ClaudeAgent()
     return RuleAgent()
 
