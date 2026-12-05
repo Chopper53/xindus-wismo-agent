@@ -454,3 +454,32 @@ Time includes Gemini latency on the free tier, which varies from run to run, and
 Offline (rule-based agent, no API keys, run in CI): 30/30 tuned and 11/11 blind cases that need no LLM.
 `tests/` (138 tests) pins every scenario's diagnosis, breaks each guard rule on purpose, scripts both agent
 modes with a fake LLM, and simulates a Langfuse outage and a server restart.
+
+## What I'd do next
+
+The 24 shipments and 44 critical messages here are my best guess at Xindus's reality, so the first job is to
+prove the agent on Xindus's own history before it talks to a real customer:
+
+1. **Learn the real system.** Read a few hundred real tickets with the support team; map what each partner
+   API really sends, how late it is and what its codes mean. Real numbers go into `rules.yaml`, real feeds
+   into the partner adapters.
+2. **Replay the past.** Take ~500 real tickets with the partner data *as it was when the customer asked*
+   and the reply a person actually sent. Run the agent at that moment (the clock is already fixed per run)
+   and compare: right status, every escalation caught, nothing unsupported. This becomes the eval set.
+3. **Shadow, then assist.** Live messages: first the agent drafts and sends nothing; then its draft goes to
+   the inbox for a person to edit and send. Every edit becomes a new eval case.
+4. **A/B auto-send, slowly.** Start with the safest messages ("where is it?" on healthy shipments) for 5%
+   of customers, split by customer, not by message; widen to 20–30% and beyond only while the numbers
+   hold. Critical cases go to a person in both groups.
+5. **Audit continuously.** A person checks a daily random sample of auto-sent replies; escapes must stay
+   at 0. Also track customers writing again within 48 h, time to reply and resolve, human workload and
+   satisfaction. Every rules, prompt or model change is versioned, ships only if it passes the replay set
+   and doesn't worsen live numbers, and each message type has a one-click switch back to humans.
+
+To support this: store the raw partner responses behind every answer (so any case can be replayed
+exactly), tag each reply with the prompt, rules and model that produced it, add a shadow / assist / auto
+mode to routing, and strip personal details before real tickets become eval cases.
+
+Then grow it into an ecosystem: **one agent on every channel** (WhatsApp, email, the seller dashboard, one
+case per shipment across them), and **automated partner follow-ups**: partner messages sent on each
+partner's own channel, their replies read back as new evidence, tasks closed when they answer.
