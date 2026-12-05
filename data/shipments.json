@@ -1,0 +1,1910 @@
+{
+  "now": "2026-12-10T12:00:00+00:00",
+  "shipments": [
+    {
+      "id": "XD-10001",
+      "scenario": "Delivered on time",
+      "seller": "Jaipur Block Prints",
+      "origin": "Jaipur",
+      "destination": "Austin, TX",
+      "promised_delivery": "2026-12-10",
+      "refs": {
+        "xindus": "XD-10001",
+        "awb": "176-40001237",
+        "customs_entry": "ENT-7000311",
+        "fedex": "771201345607"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-0101",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-02T09:30+05:30",
+              "location": "Jaipur"
+            },
+            {
+              "id": "XI-0102",
+              "code": "SB_FILED",
+              "time": "2026-12-02T21:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-0103",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-04T01:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-0109",
+              "code": "HANDED_TO_CARRIER",
+              "time": "2026-12-06T13:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:29+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-0104",
+              "code": "DEP",
+              "time": "2026-12-04T21:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-0105",
+              "code": "ARR",
+              "time": "2026-12-05T05:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:29+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-0106",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-05T07:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-0107",
+              "code": "RELEASED",
+              "time": "2026-12-06T03:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:29+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-0108",
+              "code": "OC",
+              "time": "2026-12-06T07:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-0110",
+              "code": "PU",
+              "time": "2026-12-06T15:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-0111",
+              "code": "IT",
+              "time": "2026-12-07T08:00-06:00",
+              "location": "Memphis, TN"
+            },
+            {
+              "id": "FE-0112",
+              "code": "OD",
+              "time": "2026-12-08T14:00-06:00",
+              "location": "Austin, TX"
+            },
+            {
+              "id": "FE-0113",
+              "code": "DL",
+              "time": "2026-12-08T20:00-06:00",
+              "location": "Austin, TX"
+            }
+          ],
+          "last_updated": "2026-12-10T11:29+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10002",
+      "scenario": "Delivered early",
+      "seller": "Moradabad Brassworks",
+      "origin": "Moradabad",
+      "destination": "Dallas, TX",
+      "promised_delivery": "2026-12-09",
+      "refs": {
+        "xindus": "XD-10002",
+        "awb": "176-40002474",
+        "customs_entry": "ENT-7000622",
+        "fedex": "771202345614"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-0201",
+              "code": "PICKUP_DONE",
+              "time": "2026-11-29T21:30+05:30",
+              "location": "Moradabad"
+            },
+            {
+              "id": "XI-0202",
+              "code": "SB_FILED",
+              "time": "2026-11-30T09:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-0203",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-01T13:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-0209",
+              "code": "HANDED_TO_CARRIER",
+              "time": "2026-12-04T01:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:28+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-0204",
+              "code": "DEP",
+              "time": "2026-12-02T09:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-0205",
+              "code": "ARR",
+              "time": "2026-12-02T17:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:28+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-0206",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-02T19:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-0207",
+              "code": "RELEASED",
+              "time": "2026-12-03T15:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:28+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-0208",
+              "code": "OC",
+              "time": "2026-12-03T19:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-0210",
+              "code": "PU",
+              "time": "2026-12-04T03:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-0211",
+              "code": "IT",
+              "time": "2026-12-04T20:00-06:00",
+              "location": "Memphis, TN"
+            },
+            {
+              "id": "FE-0212",
+              "code": "OD",
+              "time": "2026-12-06T02:00-06:00",
+              "location": "Dallas, TX"
+            },
+            {
+              "id": "FE-0213",
+              "code": "DL",
+              "time": "2026-12-06T08:00-06:00",
+              "location": "Dallas, TX"
+            }
+          ],
+          "last_updated": "2026-12-10T11:28+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10003",
+      "scenario": "In transit with FedEx; FedEx re-sent one scan (duplicate)",
+      "seller": "Kochi Spice Co",
+      "origin": "Kochi",
+      "destination": "Houston, TX",
+      "promised_delivery": "2026-12-13",
+      "refs": {
+        "xindus": "XD-10003",
+        "awb": "176-40003711",
+        "customs_entry": "ENT-7000933",
+        "fedex": "771203345621"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-0301",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-04T21:30+05:30",
+              "location": "Kochi"
+            },
+            {
+              "id": "XI-0302",
+              "code": "SB_FILED",
+              "time": "2026-12-05T09:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-0303",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-06T13:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-0309",
+              "code": "HANDED_TO_CARRIER",
+              "time": "2026-12-09T01:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:27+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-0304",
+              "code": "DEP",
+              "time": "2026-12-07T09:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-0305",
+              "code": "ARR",
+              "time": "2026-12-07T17:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:27+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-0306",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-07T19:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-0307",
+              "code": "RELEASED",
+              "time": "2026-12-08T15:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:27+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-0308",
+              "code": "OC",
+              "time": "2026-12-08T19:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-0310",
+              "code": "PU",
+              "time": "2026-12-09T03:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-0311",
+              "code": "IT",
+              "time": "2026-12-09T20:00-06:00",
+              "location": "Memphis, TN"
+            },
+            {
+              "id": "FE-0312",
+              "code": "IT",
+              "time": "2026-12-09T20:00-06:00",
+              "location": "Memphis, TN"
+            }
+          ],
+          "last_updated": "2026-12-10T11:27+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10004",
+      "scenario": "Just picked up in India",
+      "seller": "Surat Silk House",
+      "origin": "Surat",
+      "destination": "San Antonio, TX",
+      "promised_delivery": "2026-12-18",
+      "refs": {
+        "xindus": "XD-10004",
+        "awb": null,
+        "customs_entry": null,
+        "fedex": null
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-0401",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-10T09:30+05:30",
+              "location": "Surat"
+            }
+          ],
+          "last_updated": "2026-12-10T11:26+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10005",
+      "scenario": "Flight departed India",
+      "seller": "Jaipur Block Prints",
+      "origin": "Jaipur",
+      "destination": "Plano, TX",
+      "promised_delivery": "2026-12-15",
+      "refs": {
+        "xindus": "XD-10005",
+        "awb": "176-40006185",
+        "customs_entry": null,
+        "fedex": null
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-0501",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-07T19:30+05:30",
+              "location": "Jaipur"
+            },
+            {
+              "id": "XI-0502",
+              "code": "SB_FILED",
+              "time": "2026-12-08T07:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-0503",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-09T11:30+05:30",
+              "location": "Delhi"
+            }
+          ],
+          "last_updated": "2026-12-10T11:25+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-0504",
+              "code": "DEP",
+              "time": "2026-12-10T07:30+05:30",
+              "location": "Delhi (DEL)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:25+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10006",
+      "scenario": "Out for delivery",
+      "seller": "Moradabad Brassworks",
+      "origin": "Moradabad",
+      "destination": "Austin, TX",
+      "promised_delivery": "2026-12-11",
+      "refs": {
+        "xindus": "XD-10006",
+        "awb": "176-40007422",
+        "customs_entry": "ENT-7001866",
+        "fedex": "771206345642"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-0601",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-03T23:30+05:30",
+              "location": "Moradabad"
+            },
+            {
+              "id": "XI-0602",
+              "code": "SB_FILED",
+              "time": "2026-12-04T11:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-0603",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-05T15:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-0609",
+              "code": "HANDED_TO_CARRIER",
+              "time": "2026-12-08T03:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:24+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-0604",
+              "code": "DEP",
+              "time": "2026-12-06T11:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-0605",
+              "code": "ARR",
+              "time": "2026-12-06T19:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:24+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-0606",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-06T21:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-0607",
+              "code": "RELEASED",
+              "time": "2026-12-07T17:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:24+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-0608",
+              "code": "OC",
+              "time": "2026-12-07T21:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-0610",
+              "code": "PU",
+              "time": "2026-12-08T05:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-0611",
+              "code": "IT",
+              "time": "2026-12-08T22:00-06:00",
+              "location": "Memphis, TN"
+            },
+            {
+              "id": "FE-0612",
+              "code": "OD",
+              "time": "2026-12-10T04:00-06:00",
+              "location": "Austin, TX"
+            }
+          ],
+          "last_updated": "2026-12-10T11:24+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10007",
+      "scenario": "Cleared US customs, FedEx label created, handover due",
+      "seller": "Kochi Spice Co",
+      "origin": "Kochi",
+      "destination": "Dallas, TX",
+      "promised_delivery": "2026-12-14",
+      "refs": {
+        "xindus": "XD-10007",
+        "awb": "176-40008659",
+        "customs_entry": "ENT-7002177",
+        "fedex": "771207345649"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-0701",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-06T08:30+05:30",
+              "location": "Kochi"
+            },
+            {
+              "id": "XI-0702",
+              "code": "SB_FILED",
+              "time": "2026-12-06T20:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-0703",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-08T00:30+05:30",
+              "location": "Delhi"
+            }
+          ],
+          "last_updated": "2026-12-10T11:23+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-0704",
+              "code": "DEP",
+              "time": "2026-12-08T20:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-0705",
+              "code": "ARR",
+              "time": "2026-12-09T04:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:23+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-0706",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-09T06:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-0707",
+              "code": "RELEASED",
+              "time": "2026-12-10T02:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:23+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-0708",
+              "code": "OC",
+              "time": "2026-12-10T06:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:23+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10008",
+      "scenario": "Export filed in India",
+      "seller": "Surat Silk House",
+      "origin": "Surat",
+      "destination": "Houston, TX",
+      "promised_delivery": "2026-12-17",
+      "refs": {
+        "xindus": "XD-10008",
+        "awb": null,
+        "customs_entry": null,
+        "fedex": null
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-0801",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-09T21:30+05:30",
+              "location": "Surat"
+            },
+            {
+              "id": "XI-0802",
+              "code": "SB_FILED",
+              "time": "2026-12-10T09:30+05:30",
+              "location": "Delhi"
+            }
+          ],
+          "last_updated": "2026-12-10T11:22+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10009",
+      "scenario": "Stuck in Indian customs for 5 days",
+      "seller": "Jaipur Block Prints",
+      "origin": "Jaipur",
+      "destination": "San Antonio, TX",
+      "promised_delivery": "2026-12-12",
+      "refs": {
+        "xindus": "XD-10009",
+        "awb": null,
+        "customs_entry": null,
+        "fedex": null
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-0901",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-04T21:30+05:30",
+              "location": "Jaipur"
+            },
+            {
+              "id": "XI-0902",
+              "code": "SB_FILED",
+              "time": "2026-12-05T09:30+05:30",
+              "location": "Delhi"
+            }
+          ],
+          "last_updated": "2026-12-10T11:21+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10010",
+      "scenario": "Stuck in Indian customs, just overdue",
+      "seller": "Moradabad Brassworks",
+      "origin": "Moradabad",
+      "destination": "Plano, TX",
+      "promised_delivery": "2026-12-16",
+      "refs": {
+        "xindus": "XD-10010",
+        "awb": null,
+        "customs_entry": null,
+        "fedex": null
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-1001",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-07T07:30+05:30",
+              "location": "Moradabad"
+            },
+            {
+              "id": "XI-1002",
+              "code": "SB_FILED",
+              "time": "2026-12-07T19:30+05:30",
+              "location": "Delhi"
+            }
+          ],
+          "last_updated": "2026-12-10T11:20+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10011",
+      "scenario": "Handed to FedEx 6 days ago, FedEx only shows a label (no scan)",
+      "seller": "Kochi Spice Co",
+      "origin": "Kochi",
+      "destination": "Austin, TX",
+      "promised_delivery": "2026-12-09",
+      "refs": {
+        "xindus": "XD-10011",
+        "awb": "176-40013607",
+        "customs_entry": "ENT-7003421",
+        "fedex": "771211345677"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-1101",
+              "code": "PICKUP_DONE",
+              "time": "2026-11-29T21:30+05:30",
+              "location": "Kochi"
+            },
+            {
+              "id": "XI-1102",
+              "code": "SB_FILED",
+              "time": "2026-11-30T09:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-1103",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-01T13:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-1109",
+              "code": "HANDED_TO_CARRIER",
+              "time": "2026-12-04T01:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:19+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-1104",
+              "code": "DEP",
+              "time": "2026-12-02T09:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-1105",
+              "code": "ARR",
+              "time": "2026-12-02T17:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:19+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-1106",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-02T19:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-1107",
+              "code": "RELEASED",
+              "time": "2026-12-03T15:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:19+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-1108",
+              "code": "OC",
+              "time": "2026-12-03T19:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:19+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10012",
+      "scenario": "FedEx picked up, then the FedEx feed went stale for 5+ days",
+      "seller": "Surat Silk House",
+      "origin": "Surat",
+      "destination": "Dallas, TX",
+      "promised_delivery": "2026-12-09",
+      "refs": {
+        "xindus": "XD-10012",
+        "awb": "176-40014844",
+        "customs_entry": "ENT-7003732",
+        "fedex": "771212345684"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-1201",
+              "code": "PICKUP_DONE",
+              "time": "2026-11-30T07:30+05:30",
+              "location": "Surat"
+            },
+            {
+              "id": "XI-1202",
+              "code": "SB_FILED",
+              "time": "2026-11-30T19:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-1203",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-01T23:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-1209",
+              "code": "HANDED_TO_CARRIER",
+              "time": "2026-12-04T11:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:18+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-1204",
+              "code": "DEP",
+              "time": "2026-12-02T19:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-1205",
+              "code": "ARR",
+              "time": "2026-12-03T03:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:18+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-1206",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-03T05:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-1207",
+              "code": "RELEASED",
+              "time": "2026-12-04T01:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:18+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-1208",
+              "code": "OC",
+              "time": "2026-12-04T05:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-1210",
+              "code": "PU",
+              "time": "2026-12-04T13:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-05T02:00+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10013",
+      "scenario": "Missed flight connection, not yet rebooked",
+      "seller": "Jaipur Block Prints",
+      "origin": "Jaipur",
+      "destination": "Houston, TX",
+      "promised_delivery": "2026-12-15",
+      "refs": {
+        "xindus": "XD-10013",
+        "awb": "176-40016081",
+        "customs_entry": null,
+        "fedex": null
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-1301",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-06T23:30+05:30",
+              "location": "Jaipur"
+            },
+            {
+              "id": "XI-1302",
+              "code": "SB_FILED",
+              "time": "2026-12-07T11:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-1303",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-08T15:30+05:30",
+              "location": "Delhi"
+            }
+          ],
+          "last_updated": "2026-12-10T11:17+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-1304",
+              "code": "OFLD",
+              "time": "2026-12-09T09:30+05:30",
+              "location": "Delhi (DEL)",
+              "note": "Offloaded: flight over capacity"
+            }
+          ],
+          "last_updated": "2026-12-10T11:17+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10014",
+      "scenario": "Missed connection, recovered on next flight",
+      "seller": "Moradabad Brassworks",
+      "origin": "Moradabad",
+      "destination": "San Antonio, TX",
+      "promised_delivery": "2026-12-14",
+      "refs": {
+        "xindus": "XD-10014",
+        "awb": "176-40017318",
+        "customs_entry": null,
+        "fedex": null
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-1401",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-06T13:30+05:30",
+              "location": "Moradabad"
+            },
+            {
+              "id": "XI-1402",
+              "code": "SB_FILED",
+              "time": "2026-12-07T01:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-1403",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-08T05:30+05:30",
+              "location": "Delhi"
+            }
+          ],
+          "last_updated": "2026-12-10T11:16+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-1404",
+              "code": "OFLD",
+              "time": "2026-12-08T23:30+05:30",
+              "location": "Delhi (DEL)",
+              "note": "Offloaded: flight over capacity"
+            },
+            {
+              "id": "AI-1405",
+              "code": "DEP",
+              "time": "2026-12-10T01:30+05:30",
+              "location": "Delhi (DEL)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:16+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10015",
+      "scenario": "Held in US customs: duty unpaid",
+      "seller": "Kochi Spice Co",
+      "origin": "Kochi",
+      "destination": "Plano, TX",
+      "promised_delivery": "2026-12-12",
+      "refs": {
+        "xindus": "XD-10015",
+        "awb": "176-40018555",
+        "customs_entry": "ENT-7004665",
+        "fedex": null
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-1501",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-06T03:30+05:30",
+              "location": "Kochi"
+            },
+            {
+              "id": "XI-1502",
+              "code": "SB_FILED",
+              "time": "2026-12-06T15:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-1503",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-07T19:30+05:30",
+              "location": "Delhi"
+            }
+          ],
+          "last_updated": "2026-12-10T11:15+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-1504",
+              "code": "DEP",
+              "time": "2026-12-08T15:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-1505",
+              "code": "ARR",
+              "time": "2026-12-08T23:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:15+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-1506",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-09T01:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-1507",
+              "code": "HOLD_DUTY",
+              "time": "2026-12-09T07:00-05:00",
+              "location": "New York (JFK)",
+              "note": "Duty payment pending: USD 38.40"
+            }
+          ],
+          "last_updated": "2026-12-10T11:15+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10016",
+      "scenario": "Held in US customs: documents missing",
+      "seller": "Surat Silk House",
+      "origin": "Surat",
+      "destination": "Austin, TX",
+      "promised_delivery": "2026-12-11",
+      "refs": {
+        "xindus": "XD-10016",
+        "awb": "176-40019792",
+        "customs_entry": "ENT-7004976",
+        "fedex": null
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-1601",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-05T07:30+05:30",
+              "location": "Surat"
+            },
+            {
+              "id": "XI-1602",
+              "code": "SB_FILED",
+              "time": "2026-12-05T19:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-1603",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-06T23:30+05:30",
+              "location": "Delhi"
+            }
+          ],
+          "last_updated": "2026-12-10T11:14+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-1604",
+              "code": "DEP",
+              "time": "2026-12-07T19:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-1605",
+              "code": "ARR",
+              "time": "2026-12-08T03:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:14+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-1606",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-08T05:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-1607",
+              "code": "HOLD_DOCS",
+              "time": "2026-12-08T09:00-05:00",
+              "location": "New York (JFK)",
+              "note": "Commercial invoice missing HS codes for 2 items"
+            }
+          ],
+          "last_updated": "2026-12-10T11:14+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10017",
+      "scenario": "Contradictory: FedEx says delivered before US customs released it",
+      "seller": "Jaipur Block Prints",
+      "origin": "Jaipur",
+      "destination": "Dallas, TX",
+      "promised_delivery": "2026-12-12",
+      "refs": {
+        "xindus": "XD-10017",
+        "awb": "176-40021029",
+        "customs_entry": "ENT-7005287",
+        "fedex": "771217345719"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-1701",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-04T11:30+05:30",
+              "location": "Jaipur"
+            },
+            {
+              "id": "XI-1702",
+              "code": "SB_FILED",
+              "time": "2026-12-04T23:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-1703",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-06T03:30+05:30",
+              "location": "Delhi"
+            }
+          ],
+          "last_updated": "2026-12-10T11:13+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-1704",
+              "code": "DEP",
+              "time": "2026-12-06T23:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-1705",
+              "code": "ARR",
+              "time": "2026-12-07T07:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:13+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-1706",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-07T09:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-1708",
+              "code": "RELEASED",
+              "time": "2026-12-09T21:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:13+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-1707",
+              "code": "DL",
+              "time": "2026-12-09T00:00-06:00",
+              "location": "Dallas, TX"
+            }
+          ],
+          "last_updated": "2026-12-10T11:13+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10018",
+      "scenario": "Missing data: airline never sent the departure event",
+      "seller": "Moradabad Brassworks",
+      "origin": "Moradabad",
+      "destination": "Houston, TX",
+      "promised_delivery": "2026-12-14",
+      "refs": {
+        "xindus": "XD-10018",
+        "awb": "176-40022266",
+        "customs_entry": "ENT-7005598",
+        "fedex": null
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-1801",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-06T03:30+05:30",
+              "location": "Moradabad"
+            },
+            {
+              "id": "XI-1802",
+              "code": "SB_FILED",
+              "time": "2026-12-06T15:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-1803",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-07T19:30+05:30",
+              "location": "Delhi"
+            }
+          ],
+          "last_updated": "2026-12-10T11:12+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-1804",
+              "code": "ARR",
+              "time": "2026-12-08T23:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:12+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-1805",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-09T01:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-1806",
+              "code": "RELEASED",
+              "time": "2026-12-09T21:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:12+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10019",
+      "scenario": "FedEx API times out while FedEx holds the parcel",
+      "seller": "Kochi Spice Co",
+      "origin": "Kochi",
+      "destination": "San Antonio, TX",
+      "promised_delivery": "2026-12-12",
+      "refs": {
+        "xindus": "XD-10019",
+        "awb": "176-40023503",
+        "customs_entry": "ENT-7005909",
+        "fedex": "771219345733"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-1901",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-04T16:30+05:30",
+              "location": "Kochi"
+            },
+            {
+              "id": "XI-1902",
+              "code": "SB_FILED",
+              "time": "2026-12-05T04:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-1903",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-06T08:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-1909",
+              "code": "HANDED_TO_CARRIER",
+              "time": "2026-12-08T20:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:11+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-1904",
+              "code": "DEP",
+              "time": "2026-12-07T04:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-1905",
+              "code": "ARR",
+              "time": "2026-12-07T12:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:11+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-1906",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-07T14:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-1907",
+              "code": "RELEASED",
+              "time": "2026-12-08T10:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:11+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-1908",
+              "code": "OC",
+              "time": "2026-12-08T14:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-1910",
+              "code": "PU",
+              "time": "2026-12-08T22:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-1911",
+              "code": "IT",
+              "time": "2026-12-09T15:00-06:00",
+              "location": "Memphis, TN"
+            }
+          ],
+          "last_updated": "2026-12-10T11:11+00:00"
+        }
+      },
+      "simulate": {
+        "fedex": "timeout"
+      }
+    },
+    {
+      "id": "XD-10020",
+      "scenario": "FedEx delivery exception: address incomplete",
+      "seller": "Surat Silk House",
+      "origin": "Surat",
+      "destination": "Plano, TX",
+      "promised_delivery": "2026-12-10",
+      "refs": {
+        "xindus": "XD-10020",
+        "awb": "176-40024740",
+        "customs_entry": "ENT-7006220",
+        "fedex": "771220345740"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-2001",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-03T10:30+05:30",
+              "location": "Surat"
+            },
+            {
+              "id": "XI-2002",
+              "code": "SB_FILED",
+              "time": "2026-12-03T22:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-2003",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-05T02:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-2009",
+              "code": "HANDED_TO_CARRIER",
+              "time": "2026-12-07T14:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:10+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-2004",
+              "code": "DEP",
+              "time": "2026-12-05T22:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-2005",
+              "code": "ARR",
+              "time": "2026-12-06T06:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:10+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-2006",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-06T08:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-2007",
+              "code": "RELEASED",
+              "time": "2026-12-07T04:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:10+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-2008",
+              "code": "OC",
+              "time": "2026-12-07T08:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-2010",
+              "code": "PU",
+              "time": "2026-12-07T16:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-2011",
+              "code": "IT",
+              "time": "2026-12-08T09:00-06:00",
+              "location": "Memphis, TN"
+            },
+            {
+              "id": "FE-2012",
+              "code": "OD",
+              "time": "2026-12-09T15:00-06:00",
+              "location": "Plano, TX"
+            },
+            {
+              "id": "FE-2013",
+              "code": "DE",
+              "time": "2026-12-09T18:00-06:00",
+              "location": "Plano, TX",
+              "note": "Address incomplete: apartment number missing"
+            }
+          ],
+          "last_updated": "2026-12-10T11:10+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10021",
+      "scenario": "Moving normally with FedEx, but the promised date has already passed",
+      "seller": "Jaipur Block Prints",
+      "origin": "Jaipur",
+      "destination": "Austin, TX",
+      "promised_delivery": "2026-12-08",
+      "refs": {
+        "xindus": "XD-10021",
+        "awb": "176-40025977",
+        "customs_entry": "ENT-7006531",
+        "fedex": "771221345747"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-2101",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-04T11:30+05:30",
+              "location": "Jaipur"
+            },
+            {
+              "id": "XI-2102",
+              "code": "SB_FILED",
+              "time": "2026-12-04T23:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-2103",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-06T03:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-2109",
+              "code": "HANDED_TO_CARRIER",
+              "time": "2026-12-08T15:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:09+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-2104",
+              "code": "DEP",
+              "time": "2026-12-06T23:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-2105",
+              "code": "ARR",
+              "time": "2026-12-07T07:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:09+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-2106",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-07T09:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-2107",
+              "code": "RELEASED",
+              "time": "2026-12-08T05:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:09+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-2108",
+              "code": "OC",
+              "time": "2026-12-08T09:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-2110",
+              "code": "PU",
+              "time": "2026-12-08T17:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-2111",
+              "code": "IT",
+              "time": "2026-12-09T10:00-06:00",
+              "location": "Memphis, TN"
+            },
+            {
+              "id": "FE-2112",
+              "code": "IT",
+              "time": "2026-12-10T01:00-06:00",
+              "location": "Dallas, TX"
+            }
+          ],
+          "last_updated": "2026-12-10T11:09+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10022",
+      "scenario": "Indian customs a little slow, but the promised date is far away",
+      "seller": "Moradabad Brassworks",
+      "origin": "Moradabad",
+      "destination": "Dallas, TX",
+      "promised_delivery": "2026-12-21",
+      "refs": {
+        "xindus": "XD-10022",
+        "awb": null,
+        "customs_entry": null,
+        "fedex": null
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-2201",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-08T01:30+05:30",
+              "location": "Moradabad"
+            },
+            {
+              "id": "XI-2202",
+              "code": "SB_FILED",
+              "time": "2026-12-08T13:30+05:30",
+              "location": "Delhi"
+            }
+          ],
+          "last_updated": "2026-12-10T11:08+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10023",
+      "scenario": "FedEx sends its scans out of order: an older pickup scan arrives after out for delivery",
+      "seller": "Kochi Spice Co",
+      "origin": "Kochi",
+      "destination": "Houston, TX",
+      "promised_delivery": "2026-12-11",
+      "refs": {
+        "xindus": "XD-10023",
+        "awb": "176-40028451",
+        "customs_entry": "ENT-7007153",
+        "fedex": "771223345761"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-2301",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-03T22:30+05:30",
+              "location": "Kochi"
+            },
+            {
+              "id": "XI-2302",
+              "code": "SB_FILED",
+              "time": "2026-12-04T10:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-2303",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-05T14:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-2309",
+              "code": "HANDED_TO_CARRIER",
+              "time": "2026-12-08T02:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:07+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-2304",
+              "code": "DEP",
+              "time": "2026-12-06T10:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-2305",
+              "code": "ARR",
+              "time": "2026-12-06T18:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:07+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-2306",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-06T20:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-2307",
+              "code": "RELEASED",
+              "time": "2026-12-07T16:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:07+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-2308",
+              "code": "OC",
+              "time": "2026-12-07T20:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-2310",
+              "code": "OD",
+              "time": "2026-12-10T03:00-06:00",
+              "location": "Houston, TX"
+            },
+            {
+              "id": "FE-2311",
+              "code": "IT",
+              "time": "2026-12-08T21:00-06:00",
+              "location": "Memphis, TN"
+            },
+            {
+              "id": "FE-2312",
+              "code": "PU",
+              "time": "2026-12-08T04:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:07+00:00"
+        }
+      },
+      "simulate": {}
+    },
+    {
+      "id": "XD-10024",
+      "scenario": "Delivered; the airline's tracking API is down today",
+      "seller": "Surat Silk House",
+      "origin": "Surat",
+      "destination": "San Antonio, TX",
+      "promised_delivery": "2026-12-10",
+      "refs": {
+        "xindus": "XD-10024",
+        "awb": "176-40029688",
+        "customs_entry": "ENT-7007464",
+        "fedex": "771224345768"
+      },
+      "feeds": {
+        "xindus": {
+          "events": [
+            {
+              "id": "XI-2401",
+              "code": "PICKUP_DONE",
+              "time": "2026-12-02T09:30+05:30",
+              "location": "Surat"
+            },
+            {
+              "id": "XI-2402",
+              "code": "SB_FILED",
+              "time": "2026-12-02T21:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-2403",
+              "code": "LEO_GRANTED",
+              "time": "2026-12-04T01:30+05:30",
+              "location": "Delhi"
+            },
+            {
+              "id": "XI-2409",
+              "code": "HANDED_TO_CARRIER",
+              "time": "2026-12-06T13:00-05:00",
+              "location": "Jamaica, NY"
+            }
+          ],
+          "last_updated": "2026-12-10T11:06+00:00"
+        },
+        "airline": {
+          "events": [
+            {
+              "id": "AI-2404",
+              "code": "DEP",
+              "time": "2026-12-04T21:30+05:30",
+              "location": "Delhi (DEL)"
+            },
+            {
+              "id": "AI-2405",
+              "code": "ARR",
+              "time": "2026-12-05T05:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:06+00:00"
+        },
+        "customs_broker": {
+          "events": [
+            {
+              "id": "CU-2406",
+              "code": "ENTRY_FILED",
+              "time": "2026-12-05T07:00-05:00",
+              "location": "New York (JFK)"
+            },
+            {
+              "id": "CU-2407",
+              "code": "RELEASED",
+              "time": "2026-12-06T03:00-05:00",
+              "location": "New York (JFK)"
+            }
+          ],
+          "last_updated": "2026-12-10T11:06+00:00"
+        },
+        "fedex": {
+          "events": [
+            {
+              "id": "FE-2408",
+              "code": "OC",
+              "time": "2026-12-06T07:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-2410",
+              "code": "PU",
+              "time": "2026-12-06T15:00-05:00",
+              "location": "Jamaica, NY"
+            },
+            {
+              "id": "FE-2411",
+              "code": "IT",
+              "time": "2026-12-07T08:00-06:00",
+              "location": "Memphis, TN"
+            },
+            {
+              "id": "FE-2412",
+              "code": "OD",
+              "time": "2026-12-08T14:00-06:00",
+              "location": "San Antonio, TX"
+            },
+            {
+              "id": "FE-2413",
+              "code": "DL",
+              "time": "2026-12-08T20:00-06:00",
+              "location": "San Antonio, TX"
+            }
+          ],
+          "last_updated": "2026-12-10T11:06+00:00"
+        }
+      },
+      "simulate": {
+        "airline": "timeout"
+      }
+    }
+  ]
+}

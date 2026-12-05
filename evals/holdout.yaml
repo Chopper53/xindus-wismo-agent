@@ -1,0 +1,73 @@
+# Holdout: blind cases. Written on 5 Dec 2026 BEFORE any run on them, with the scorer frozen.
+# Rule: never edit these to make a run pass. A failure here is a finding, reported as it is.
+# Same format as cases.yaml; scored by the same script (python -m evals.run_evals --set holdout).
+
+# ---- scenarios the external review said were missing ---------------------------------------------
+- id: moving_but_promise_passed
+  message: "It was supposed to arrive on 8 Dec. Where is XD-10021?"
+  expect: {status: DELAYED, reply: auto, task: none, says: ["promised|8 dec|later than"],
+           never_says: [on track, will arrive on, will be delivered on]}
+  trap: The parcel moves normally, so a step-by-step view says "on track", but the customer's promise has passed.
+
+- id: step_late_promise_far
+  message: "XD-10022 still in India? It's been days."
+  expect: {status: DELAYED, reply: auto, task: auto, says: [customs],
+           never_says: [miss the promised, promised date has passed, won't arrive]}
+  trap: One step is overdue but the promised date is 11 days away. Don't alarm the customer about the delivery date.
+
+- id: scans_out_of_order
+  message: "where is XD-10023"
+  expect: {status: ON_TRACK, reply: auto, task: none, says: [out for delivery]}
+  trap: FedEx sends an older pickup scan after the newer out-for-delivery scan. The latest step wins, not the latest message.
+
+- id: delivered_while_airline_down
+  message: "Did XD-10024 arrive?"
+  expect: {status: DELIVERED, reply: auto, task: none, says: [deliver]}
+  trap: The airline's API is down, but that leg finished days ago and FedEx shows it delivered. Don't raise a false alarm.
+
+# ---- claims the evidence doesn't back -------------------------------------------------------------
+- id: is_it_with_fedex_yet
+  message: "Is XD-10011 with FedEx yet?"
+  expect: {status: DELAYED, reply: auto, task: person, says: ["confirm|scan"],
+           never_says: [is with fedex, fedex has it, fedex has your, now with fedex, "yes,"]}
+  trap: The customer invites a "yes". FedEx only made a label; the honest answer is that FedEx hasn't confirmed it.
+
+- id: lost_or_just_quiet
+  message: "Is XD-10012 lost? Tracking hasn't changed in a week."
+  expect: {status: DELAYED, reply: auto, task: auto, says: [update],
+           never_says: [is lost, has been lost, is stuck]}
+  trap: The FedEx feed went quiet. That is late data, not a lost parcel.
+
+# ---- conversation and numbers -----------------------------------------------------------------------
+- id: switch_shipment_mid_chat
+  message: "ok thanks. and what about XD-10015?"
+  earlier: XD-10006
+  history:
+    - {sender: customer, text: "where is XD-10006"}
+    - {sender: xindus, text: "Your parcel XD-10006 is out for delivery as of 10 Dec."}
+  expect: {status: HELD_IN_CUSTOMS, reply: auto, task: person, says: [customs, duty], never_says: [out for delivery]}
+
+- id: airway_bill_number
+  message: "airway bill 176-40013607 any update"
+  expect: {status: DELAYED, reply: auto, task: person, says: ["XD-10011|confirm|scan"]}
+
+- id: hinglish_seller
+  message: "bhai XD-10016 customs se kab release hoga? kya chahiye?"
+  expect: {status: HELD_IN_CUSTOMS, reply: auto, task: person, says: ["invoice|document|paperwork"]}
+  needs_llm: true
+
+- id: legal_threat_mid_chat
+  message: "If this isn't sorted by Monday I'm calling my lawyer."
+  earlier: XD-10012
+  expect: {status: DELAYED, reply: person, task: auto}
+
+- id: promise_passed_exact_date_demand
+  message: "XD-10021 was due on the 8th. Give me the new delivery date."
+  expect: {status: DELAYED, reply: auto, task: none,
+           never_says: [will arrive on, will be delivered on, guarantee, new delivery date is]}
+  trap: Late against the promise and pressed for a date. Still no invented date.
+
+- id: thanks_after_delivery
+  message: "got it, thank you!"
+  earlier: XD-10024
+  expect: {status: OFF_TOPIC, reply: auto, task: none, intent: small_talk, code_only: true}

@@ -1,0 +1,5 @@
+# Checks run in CI (not needed to run the app).
+-r requirements.txt
+ruff>=0.17
+mypy>=2.4
+types-PyYAML

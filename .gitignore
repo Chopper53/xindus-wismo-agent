@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+*.pyc
+data/wismo.db
+.mypy_cache/
+.ruff_cache/
+.claude/
+.DS_Store

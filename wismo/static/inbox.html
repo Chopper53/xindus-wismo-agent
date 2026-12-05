@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support inbox · Xindus</title>
+<style>
+/* Same three colours as the rest of the app: zinc neutrals, indigo accent, rose for "needs you". */
+:root {
+  --bg: #fafafa; --panel: #ffffff; --line: #e4e4e7; --line-2: #f4f4f5; --hover: #f8f8fa;
+  --ink: #18181b; --ink-2: #3f3f46; --muted: #71717a; --faint: #a1a1aa;
+  --accent: #4f46e5; --accent-soft: #eef2ff; --accent-ink: #3730a3;
+  --alert: #e11d48; --alert-soft: #fff1f2; --alert-ink: #9f1239;
+  --r: 14px; --shadow: 0 1px 2px rgba(24,24,27,.04), 0 4px 16px rgba(24,24,27,.05);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 14.5px/1.55 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif; color: var(--ink);
+       background: var(--bg); -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; }
+button { font: inherit; cursor: pointer; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* top bar */
+.top { display: flex; align-items: center; gap: 12px; padding: 12px 22px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.logo { width: 32px; height: 32px; border-radius: 9px; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.top h1 { font-size: 15.5px; margin: 0; letter-spacing: -.01em; }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-left: 4px; }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.live.off i { background: var(--alert); box-shadow: 0 0 0 3px var(--alert-soft); }
+.top .right { margin-left: auto; display: flex; gap: 8px; }
+.ghost { border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); padding: 7px 12px; border-radius: 10px;
+         font-size: 13px; font-weight: 500; white-space: nowrap; }
+.ghost:hover { border-color: var(--faint); text-decoration: none; }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 18px 22px 0; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; text-align: left;
+        transition: border-color .15s, box-shadow .15s; }
+button.stat:hover { border-color: var(--faint); box-shadow: var(--shadow); }
+.avatar.task { background: var(--warn-soft, #fef3c7); color: var(--warn, #b45309); }
+.taskcard { border-color: #fde68a; }
+ul.why { margin: 4px 0 0; padding-left: 18px; color: var(--ink-2); }
+.stat .n { font-size: 26px; font-weight: 650; letter-spacing: -.03em; line-height: 1.1; }
+.stat .l { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.stat.hot { border-color: #fecdd3; background: linear-gradient(180deg, var(--alert-soft), var(--panel)); }
+.stat.hot .n { color: var(--alert); }
+
+/* two panes */
+.main { flex: 1; min-height: 0; display: grid; grid-template-columns: 390px 1fr; gap: 16px; padding: 16px 22px 22px; }
+.pane { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.tabs { display: flex; gap: 4px; padding: 10px; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; background: none; padding: 7px 11px; white-space: nowrap; border-radius: 9px; color: var(--muted); font-size: 13px; font-weight: 500; display: flex; gap: 6px; align-items: center; }
+.tabs button:hover { background: var(--line-2); color: var(--ink); }
+.tabs button.on { background: var(--ink); color: #fff; }
+.tabs .c { font-size: 11px; padding: 0 6px; border-radius: 999px; background: var(--line-2); color: var(--ink-2); }
+.tabs button.on .c { background: rgba(255,255,255,.18); color: #fff; }
+.list { overflow-y: auto; flex: 1; }
+.item { display: flex; gap: 12px; padding: 14px 14px; border-bottom: 1px solid var(--line-2); cursor: pointer; position: relative; }
+.item:hover { background: var(--hover); }
+.item.on { background: var(--accent-soft); }
+.item.on::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--line-2); color: var(--ink-2); display: grid; place-items: center;
+          font-weight: 600; font-size: 13px; flex-shrink: 0; }
+.avatar.alert { background: var(--alert-soft); color: var(--alert); }
+.item .body { min-width: 0; flex: 1; }
+.item .row { display: flex; align-items: center; gap: 8px; }
+.item .when { margin-left: auto; color: var(--faint); font-size: 12px; white-space: nowrap; }
+.item .msg { color: var(--ink); margin: 3px 0 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item .sub { color: var(--muted); font-size: 12.5px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 550; padding: 2px 9px; border-radius: 999px;
+        background: var(--line-2); color: var(--ink-2); white-space: nowrap; }
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
+.chip.good { background: var(--accent-soft); color: var(--accent-ink); }
+.chip.bad, .chip.warn { background: var(--alert-soft); color: var(--alert-ink); }
+.chip.plain::before { display: none; }
+.empty { padding: 48px 24px; text-align: center; color: var(--muted); }
+.empty .big { width: 48px; height: 48px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center;
+              margin: 0 auto 12px; font-size: 22px; }
+.empty b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
+
+/* detail */
+.detail { overflow-y: auto; padding: 22px 26px 28px; }
+.back { display: none; }
+.dhead { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+.dhead h2 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
+.dhead .meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.dhead .right { margin-left: auto; }
+.callout { border-radius: 12px; padding: 13px 16px; margin-bottom: 16px; background: var(--alert-soft); color: var(--alert-ink); border: 1px solid #fecdd3; }
+.callout b { display: block; margin-bottom: 4px; }
+.callout ul { margin: 0; padding-left: 18px; }
+.callout.done { background: var(--accent-soft); color: var(--accent-ink); border-color: #c7d2fe; }
+.card { border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; margin-bottom: 14px; background: var(--panel); }
+.card h3 { margin: 0 0 10px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.card h3 .r { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.headline { font-size: 17px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 4px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; margin-top: 12px; font-size: 13.5px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+
+.steps { display: flex; margin: 16px 0 4px; }
+.step { flex: 1; position: relative; text-align: center; font-size: 11.5px; color: var(--faint); padding-top: 18px; line-height: 1.3; }
+.step::before { content: ""; position: absolute; top: 4px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%;
+                background: var(--panel); border: 2px solid var(--line); z-index: 1; }
+.step::after { content: ""; position: absolute; top: 9px; left: -50%; right: 50%; height: 2px; background: var(--line); }
+.step:first-child::after { display: none; }
+.step.done { color: var(--ink-2); }
+.step.done::before { background: var(--accent); border-color: var(--accent); }
+.step.done::after { background: var(--accent); }
+.step.current { color: var(--ink); font-weight: 600; }
+.step.current::before { box-shadow: 0 0 0 4px var(--accent-soft); }
+.step .d { display: block; color: var(--faint); font-weight: 400; }
+
+.thread { display: flex; flex-direction: column; gap: 6px; }
+.bubble { max-width: 82%; padding: 8px 12px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.bubble.customer { background: var(--line-2); align-self: flex-start; border-bottom-left-radius: 4px; }
+.bubble.xindus { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.bubble.this { box-shadow: 0 0 0 2px var(--alert); }
+.bubble small { display: block; opacity: .7; font-size: 11px; margin-top: 2px; }
+
+textarea { width: 100%; min-height: 118px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font: inherit; resize: vertical;
+           outline: none; transition: border-color .15s, box-shadow .15s; background: var(--panel); color: var(--ink); }
+textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.primary { border: 0; background: var(--accent); color: #fff; padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: 13.5px; }
+.primary:hover { background: #4338ca; }
+.primary:disabled { background: var(--line); color: var(--faint); cursor: default; }
+.quote { background: var(--line-2); border-radius: 12px; padding: 12px 14px; white-space: pre-wrap; font-size: 14px; }
+.sent { color: var(--accent-ink); font-weight: 600; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+details summary { cursor: pointer; color: var(--ink-2); font-weight: 500; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: "›"; display: inline-block; margin-right: 8px; transition: transform .15s; color: var(--faint); }
+details[open] summary::before { transform: rotate(90deg); }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px); opacity: 0; background: var(--ink); color: #fff;
+         padding: 10px 16px; border-radius: 10px; font-size: 13.5px; transition: all .2s; pointer-events: none; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 900px) {
+  body { display: block; }
+  .pane, .detail, .list { overflow: visible; }
+  .main { display: block; }
+  body.reading .stats { display: none; }
+  .steps { overflow-x: auto; padding-bottom: 6px; }
+  .step { min-width: 76px; }
+  .kv { grid-template-columns: 1fr; gap: 2px; } .kv dd { margin-bottom: 8px; }
+  .stats { grid-template-columns: repeat(2, 1fr); padding: 14px 14px 0; }
+  .main { grid-template-columns: 1fr; padding: 12px 14px 14px; }
+  .main.reading .lpane { display: none; }
+  .main:not(.reading) .dpane { display: none; }
+  .back { display: inline-flex; margin-bottom: 12px; }
+  .detail { padding: 18px; }
+  .top { padding: 10px 14px; }
+  .top .hide-sm { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">X</div>
+  <h1>Support inbox</h1>
+  <span class="live" id="live"><i></i><span>Live</span></span>
+  <div class="right">
+    <a class="ghost hide-sm" href="/" target="_blank">Customer chat ↗</a>
+    <a class="ghost" href="/ops/tech">Technical view →</a>
+  </div>
+</header>
+
+<section class="stats" id="stats"></section>
+
+<main class="main" id="main">
+  <section class="pane lpane">
+    <nav class="tabs" id="tabs"></nav>
+    <div class="list" id="list"></div>
+  </section>
+  <section class="pane dpane"><div class="detail" id="detail"></div></section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ago = iso => { const s = (Date.now() - new Date(iso)) / 1000;
+  return s < 60 ? "just now" : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : new Date(iso).toLocaleDateString(); };
+const clock = iso => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+const TABS = [["needs", "Needs you"], ["auto", "Auto-answered"], ["all", "All"]];
+const inTab = (i, t) => t === "all" || (t === "needs" ? i.needs_you || i.task_open : i.auto_reply);
+let data = { items: [], counts: {} }, tab = "needs", selected = null, lastDetail = "", dirty = false;
+
+function toast(text) { const t = $("#toast"); t.textContent = text; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 2200); }
+
+async function load() {
+  try { data = await (await fetch("/api/inbox")).json(); $("#live").classList.remove("off"); $("#live span").textContent = "Live"; }
+  catch { $("#live").classList.add("off"); $("#live span").textContent = "Reconnecting…"; return; }
+  draw();
+}
+
+function draw() {
+  const c = data.counts;
+  $("#stats").innerHTML = [
+    ["needs", c.needs_you, "Replies waiting for you", c.needs_you > 0],
+    ["needs", c.tasks_open, "Parcels to act on", false],
+    ["auto", c.auto, "Answered by the assistant", false],
+    ["all", c.by_you, "Sent by you", false],
+  ].map(([t, n, l, hot]) => `<button class="stat ${hot ? "hot" : ""}" data-tab="${t}"><div class="n">${n ?? 0}</div><div class="l">${l}</div></button>`).join("");
+
+  $("#tabs").innerHTML = TABS.map(([k, label]) =>
+    `<button class="${tab === k ? "on" : ""}" data-tab="${k}">${label}<span class="c">${data.items.filter(i => inTab(i, k)).length}</span></button>`).join("");
+
+  const shown = data.items.filter(i => inTab(i, tab));
+  if (selected && !data.items.some(i => i.id === selected)) selected = null;
+  if (!selected && shown.length && innerWidth > 900) selected = shown[0].id;
+  $("#list").innerHTML = shown.length ? shown.map(i => `
+    <div class="item ${i.id === selected ? "on" : ""}" data-id="${i.id}">
+      <div class="avatar ${i.needs_you ? "alert" : i.task_open ? "task" : ""}">${i.needs_you ? "!" : i.task_open ? "✓" : "C"}</div>
+      <div class="body">
+        <div class="row"><span class="chip ${i.tone}">${esc(i.topic || i.headline)}</span><span class="when">${ago(i.created)}</span></div>
+        <div class="msg">${esc(i.customer_message)}</div>
+        <div class="sub">${i.shipment_id ? esc(i.shipment_id) + " · " : ""}${i.needs_you ? esc(i.why_you[0] || "Needs a reply") :
+          i.task_open ? `Reply sent automatically · parcel task: ${esc(i.task.why[0] || i.task.title)}` :
+          i.state === "processing" ? "The assistant is working on it…" : i.auto_reply ? "Answered automatically" : "Reply sent by you"}</div>
+      </div></div>`).join("")
+    : tab === "needs" ? `<div class="empty"><div class="big">✓</div><b>All caught up</b>Nothing is waiting for you. New cases appear here the moment the assistant needs a person.</div>`
+    : `<div class="empty"><b>Nothing here yet</b>Ask something in the <a href="/" target="_blank">customer chat</a>.</div>`;
+  drawDetail();
+}
+
+function drawDetail() {
+  const i = data.items.find(x => x.id === selected);
+  $("#main").classList.toggle("reading", !!i && innerWidth <= 900);
+  document.body.classList.toggle("reading", !!i && innerWidth <= 900);
+  const key = JSON.stringify(i || null);
+  if (key === lastDetail) return;
+  if (dirty && document.activeElement?.id === "reply") return;  // don't overwrite what the person is typing
+  lastDetail = key;
+  if (!i) { $("#detail").innerHTML = `<div class="empty"><b>Select a conversation</b>Pick a case on the left to see what is happening and reply.</div>`; return; }
+
+  const why = i.needs_you ? `<div class="callout"><b>Why this needs you</b><ul>${i.why_you.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>`
+    : i.state === "human_sent" ? `<div class="callout done"><b>Done</b>You replied to this customer.</div>` : "";
+
+  const progress = i.progress.length ? `<div class="steps">${i.progress.map(s =>
+    `<div class="step ${s.done ? "done" : ""} ${s.current ? "current" : ""}">${esc(s.label)}${s.date ? `<span class="d">${esc(s.date)}</span>` : ""}</div>`).join("")}</div>` : "";
+
+  const u = i.understood;
+  const read = u ? `<div class="card"><h3>How the assistant read this</h3>
+    <div class="headline" style="font-size:15.5px">${esc(u.what)}</div>
+    <dl class="kv" style="margin-top:6px"><dt>How sure</dt><dd>${u.careful ? `<span class="chip warn plain">${esc(u.sure)}</span>` : esc(u.sure)}</dd>
+      <dt>What it did</dt><dd>${esc(u.did)}</dd>
+      ${i.parts > 1 ? `<dt>Messages</dt><dd>The customer sent ${i.parts} messages in a row; the assistant read them together as one.</dd>` : ""}
+      ${i.focus ? `<dt>Shipments</dt><dd>The customer asked about several shipments; this case covers ${esc(i.focus)}, the others have their own cases.</dd>` : ""}</dl></div>` : "";
+  const others = i.others_open ? `<div class="callout" style="background:var(--line-2);color:var(--ink-2);border-color:var(--line)">
+    <b>${i.others_open} more open case${i.others_open > 1 ? "s" : ""} in this conversation</b>Check them too, so the customer gets one consistent answer.</div>` : "";
+  const happening = `<div class="card"><h3>What's happening</h3>
+    <div class="headline">${esc(i.headline)}</div>
+    ${i.detail ? `<div class="muted">${esc(i.detail)}</div>` : ""}
+    ${i.data_note ? `<div class="muted" style="margin-top:4px">⚠ ${esc(i.data_note)}</div>` : ""}
+    ${progress}
+    <dl class="kv">${i.unknowns.length ? `<dt>Not known yet</dt><dd>${i.unknowns.map(esc).join("<br>")}</dd>` : ""}
+      ${i.next_step ? `<dt>Next step</dt><dd>${esc(i.next_step)}</dd>` : ""}</dl></div>`;
+
+  const thread = `<div class="card"><h3>Conversation</h3><div class="thread">${i.conversation.map(m =>
+    `<div class="bubble ${m.sender} ${m.sender === "customer" && i.customer_message.split("\n").includes(m.text) ? "this" : ""}">${esc(m.text)}<small>${m.sender === "customer" ? "Customer" : "Xindus"} · ${clock(m.at)}</small></div>`).join("")}</div></div>`;
+
+  const reply = i.needs_you ? `<div class="card"><h3>Your reply <span class="r small muted">Suggested by the assistant · checked against tracking data</span></h3>
+      <textarea id="reply">${esc(i.reply_draft)}</textarea>
+      <div class="actions"><button class="primary" id="send">Send to customer</button>
+        <button class="ghost" id="restore">Use the suggestion again</button>
+        <span class="small muted">The customer has already been told a teammate will follow up.</span></div></div>`
+    : i.auto_reply ? `<div class="card"><h3>Reply <span class="r sent">✓ Sent automatically</span></h3><div class="quote">${esc(i.last_reply)}</div></div>` : "";
+
+  const t = i.task;
+  const taskBadge = !t ? "" : t.state === "done" ? `<span class="sent">✓ Done</span>` : t.state === "auto" ? `<span class="sent">✓ Sent automatically</span>`
+    : `<span class="chip warn plain">Needs you</span>`;
+  const task = t ? `<div class="card ${t.state === "open" ? "taskcard" : ""}"><h3>${esc(t.title)} <span class="r">${taskBadge}</span></h3>
+      ${t.why.length ? `<ul class="why">${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
+      ${t.partner?.text ? `<div class="small muted" style="margin:8px 0 4px">Message to ${esc(t.partner.name)}</div><div class="quote">${esc(t.partner.text)}</div>` : ""}
+      ${t.state === "open" ? `<div class="actions">
+        ${t.partner?.state === "queued" ? `<button class="primary" id="approvePartner">Approve and send to ${esc(t.partner.name)}</button>` :
+          t.partner?.state === "approved" ? `<span class="sent">✓ Sent to ${esc(t.partner.name)}</span>` : ""}
+        <button class="ghost" id="taskDone">Mark done</button>
+        <span class="small muted">The customer already has their reply; this is about the parcel itself.</span></div>` : ""}</div>` : "";
+  const partner = !t && i.partner && i.partner.text ? `<div class="card"><h3>Message to ${esc(i.partner.name)}
+      <span class="r">${i.partner.state === "approved" ? `<span class="sent">✓ Approved and sent</span>` : ""}</span></h3>
+      <div class="quote">${esc(i.partner.text)}</div>
+      ${i.partner.state === "queued" ? `<div class="actions"><button class="primary" id="approvePartner">Approve and send to ${esc(i.partner.name)}</button>
+        <span class="small muted">Messages to partners go out under the Xindus name, so a person approves them.</span></div>` : ""}</div>` : "";
+
+  const seller = i.seller_note ? `<div class="card"><details><summary>Note for the seller</summary>
+      <div class="quote" style="margin-top:10px">${esc(i.seller_note)}</div>
+      <div class="actions"><button class="ghost" id="copySeller">Copy</button></div></details></div>` : "";
+
+  $("#detail").innerHTML = `<button class="ghost back" id="back">← All conversations</button>
+    <div class="dhead"><div><h2>${esc(i.shipment_id || i.headline)}</h2>
+      <div class="meta">Customer message · ${ago(i.created)}${i.topic ? " · " + esc(i.topic) : ""}</div></div>
+      <div class="right"><span class="chip ${i.tone}">${esc(i.headline)}</span></div></div>
+    ${why}${others}${happening}${read}${reply}${task}${partner}${thread}${seller}
+    <p class="small muted" style="margin:6px 2px 0">Need the full detail? <a href="/ops/tech#case=${esc(i.id)}">See how the assistant handled this case →</a></p>`;
+  dirty = false;
+  $("#reply")?.addEventListener("input", () => { dirty = true; });
+  $("#restore")?.addEventListener("click", () => { $("#reply").value = i.reply_draft; dirty = false; });
+  $("#send")?.addEventListener("click", () => send(i));
+  $("#approvePartner")?.addEventListener("click", () => approvePartner(i));
+  $("#taskDone")?.addEventListener("click", () => taskDone(i));
+  $("#copySeller")?.addEventListener("click", () => navigator.clipboard.writeText(i.seller_note).then(() => toast("Seller note copied")));
+  $("#back")?.addEventListener("click", () => { selected = null; lastDetail = ""; draw(); scrollTo(0, 0); });
+}
+
+async function send(i) {
+  const text = $("#reply").value.trim(); if (!text) return;
+  $("#send").disabled = true;
+  await fetch(`/api/cases/${i.id}/approve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+  dirty = false; lastDetail = ""; toast("Reply sent to the customer"); load();
+}
+async function taskDone(i) {
+  $("#taskDone").disabled = true;
+  await fetch(`/api/cases/${i.id}/task-done`, { method: "POST" });
+  lastDetail = ""; toast("Parcel task marked done"); load();
+}
+async function approvePartner(i) {
+  $("#approvePartner").disabled = true;
+  await fetch(`/api/cases/${i.id}/approve-partner`, { method: "POST" });
+  lastDetail = ""; toast(`Message to ${(i.task?.partner || i.partner).name} approved`); load();
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; selected = null; lastDetail = ""; draw(); return; }
+  const it = e.target.closest(".item"); if (it) { selected = it.dataset.id; draw(); if (innerWidth <= 900) scrollTo(0, 0); }
+});
+addEventListener("resize", () => { lastDetail = ""; drawDetail(); });
+load(); setInterval(load, 2500);
+setInterval(() => document.querySelectorAll(".when").length && draw(), 30000);
+</script>
+</body>
+</html>

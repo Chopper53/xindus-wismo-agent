@@ -1,0 +1,17 @@
+# Every push: lint, type check, unit tests, then the offline evals (no API keys needed).
+# Fails if any reply escapes, or a case that passed in the saved run now fails (flip report).
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: mypy
+      - run: pytest -q
+      - run: python -m evals.run_evals --offline
+      - run: python -m evals.run_evals --offline --set holdout

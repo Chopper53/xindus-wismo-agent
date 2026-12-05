@@ -1,0 +1,95 @@
+# Business rules for the "Where's my shipment?" agent.
+# Everything time-based or policy-based lives here, so ops can tune it without touching code.
+
+# How long a partner feed may go without refreshing before we call its data stale.
+partners:
+  xindus:         { label: Xindus,            reference: xindus,        stale_after_hours: 24 }
+  airline:        { label: the airline,       reference: awb,           stale_after_hours: 24 }
+  customs_broker: { label: US customs broker, reference: customs_entry, stale_after_hours: 24 }
+  fedex:          { label: FedEx,             reference: fedex,         stale_after_hours: 48 }
+
+# The happy path, in order. For each step:
+#   next           - the step we expect after this one
+#   typical_hours  - normal time to reach `next` (used to project the delivery date)
+#   max_hours      - after this long without `next`, the shipment is overdue
+#   holder         - who physically has the parcel during this step
+#   contact        - partner to chase if the shipment gets stuck here
+steps:
+  PICKED_UP:
+    { label: "Picked up from the seller", next: INDIA_CUSTOMS_FILED, typical_hours: 12, max_hours: 24,
+      holder: Xindus India hub, contact: xindus }
+  INDIA_CUSTOMS_FILED:
+    { label: "Export filed with Indian customs", next: INDIA_CUSTOMS_CLEARED, typical_hours: 28, max_hours: 48,
+      holder: Indian customs, contact: xindus }
+  INDIA_CUSTOMS_CLEARED:
+    { label: "Cleared Indian customs", next: FLIGHT_DEPARTED, typical_hours: 20, max_hours: 36,
+      holder: Xindus at the origin airport, contact: airline }
+  FLIGHT_DEPARTED:
+    { label: "Flight departed India", next: FLIGHT_ARRIVED, typical_hours: 18, max_hours: 30,
+      holder: the airline, contact: airline }
+  FLIGHT_ARRIVED:
+    { label: "Arrived in New York", next: US_CUSTOMS_CLEARED, typical_hours: 22, max_hours: 48,
+      holder: US customs broker, contact: customs_broker }
+  US_CUSTOMS_FILED:
+    { label: "Entry filed with US customs", next: US_CUSTOMS_CLEARED, typical_hours: 20, max_hours: 36,
+      holder: US customs broker, contact: customs_broker }
+  US_CUSTOMS_CLEARED:
+    { label: "Cleared US customs", next: HANDED_TO_CARRIER, typical_hours: 10, max_hours: 24,
+      holder: Xindus New York hub, contact: xindus }
+  HANDED_TO_CARRIER:
+    { label: "Handed over to FedEx", next: CARRIER_PICKED_UP, typical_hours: 2, max_hours: 24,
+      holder: "unconfirmed (Xindus New York hub or FedEx)", contact: fedex }
+  CARRIER_PICKED_UP:
+    { label: "First FedEx scan", next: OUT_FOR_DELIVERY, typical_hours: 48, max_hours: 96,
+      holder: FedEx, contact: fedex }
+  CARRIER_IN_TRANSIT:
+    { label: "In transit with FedEx", next: OUT_FOR_DELIVERY, typical_hours: 30, max_hours: 72,
+      holder: FedEx, contact: fedex }
+  OUT_FOR_DELIVERY:
+    { label: "Out for delivery", next: DELIVERED, typical_hours: 6, max_hours: 14,
+      holder: FedEx, contact: fedex }
+  DELIVERED:
+    { label: "Delivered", holder: the customer }
+
+# Events outside the happy path. An exception stays active until `resolved_by` happens after it.
+exceptions:
+  CARRIER_LABEL_CREATED:
+    { label: "FedEx label created (parcel not yet scanned)" }
+  FLIGHT_OFFLOADED:
+    { label: "Moved off its planned flight", resolved_by: FLIGHT_DEPARTED, max_hours: 24,
+      status: MISSED_CONNECTION, flag: MISSED_CONNECTION, holder: the airline at the origin airport, contact: airline }
+  US_CUSTOMS_HOLD:
+    { label: "Held by US customs", resolved_by: US_CUSTOMS_CLEARED, max_hours: 48,
+      status: HELD_IN_CUSTOMS, flag: CUSTOMS_HOLD, holder: US customs broker, contact: customs_broker }
+  DELIVERY_EXCEPTION:
+    { label: "FedEx could not complete delivery", resolved_by: DELIVERED, max_hours: 24,
+      status: DELIVERY_EXCEPTION, flag: DELIVERY_EXCEPTION, holder: FedEx, contact: fedex }
+
+# What we ask a partner, per flag, when we chase them.
+partner_asks:
+  OVERDUE: "Please confirm the current physical location of this parcel and when you expect the next step."
+  HANDOVER_UNCONFIRMED: "Our records show this parcel was handed to you, but you have no pickup scan. Please confirm whether you physically received it."
+  MISSED_CONNECTION: "Please confirm the rebooked flight for this parcel."
+  CUSTOMS_HOLD: "Please confirm exactly what is needed to release this entry and who must provide it."
+  DELIVERY_EXCEPTION: "Please confirm what is needed to reattempt delivery."
+  STALE_DATA: "Your tracking feed for this parcel has not updated recently. Please send a current status."
+  CONFLICT: "Your tracking data disagrees with other partners for this parcel. Please confirm the latest verified event."
+  PARTNER_UNAVAILABLE: "Your tracking API is not responding for this parcel. Please send its current status by email."
+  UNKNOWN_EVENT: "Your feed sent an event code we do not recognise for this parcel. Please tell us what it means and where the parcel is now."
+  DATA_GAP: "Your feed is missing an expected event for this parcel. Please resend its full event history."
+
+# Who decides. Two separate questions:
+#   1. Can the customer reply go out on its own?  Yes, once the guard passes it, unless the case is critical.
+#   2. Does the parcel need someone to act?        Then it becomes an ops task; the reply is not held back for it.
+routing:
+  # Critical: a person writes the reply. (Also always critical, in code: a hard guard check still failing after
+  # the agent's revision, a sensitive word below, the router's hand-over, the agent asking for a person.)
+  person_replies_on: [UNKNOWN_EVENT]
+  repeat_contact_after: 3            # the 3rd turn about the same shipment in one chat goes to a person
+  review_on: [AGENT_FALLBACK]        # the LLM failed and templates stood in: a person glances first
+  # Parcel problems that need a person to act (chase, decide, call). Other partner chases are routine:
+  # the partner message is sent automatically and the task closes itself when the partner answers.
+  person_task_on: [UNKNOWN_EVENT, CUSTOMS_HOLD, CONFLICT, HANDOVER_UNCONFIRMED, SEVERELY_OVERDUE, PARTNER_UNAVAILABLE]
+  severely_overdue_after_hours: 72   # overdue by this much on top of max_hours
+  sensitive_words: [refund, compensation, claim, damaged, broken, lost, stolen, lawyer, legal, chargeback, cancel]
+  worry_words: [lost, stolen]  # only critical when stated ("it's lost"), not asked ("is it lost?")

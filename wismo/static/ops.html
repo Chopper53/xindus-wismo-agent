@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technical view · Xindus Ops</title>
+<style>
+/* Three colours only: zinc neutrals, indigo accent, rose for problems. */
+:root {
+  --bg: #fafafa; --panel: #ffffff; --line: #e4e4e7; --line-2: #f4f4f5;
+  --ink: #18181b; --ink-2: #3f3f46; --muted: #71717a; --faint: #a1a1aa;
+  --accent: #4f46e5; --accent-soft: #eef2ff; --accent-ink: #3730a3;
+  --alert: #e11d48; --alert-soft: #fff1f2; --alert-ink: #9f1239;
+  --radius: 10px; --shadow: 0 1px 2px rgba(24,24,27,.04), 0 1px 3px rgba(24,24,27,.06);
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+       color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+button { font: inherit; cursor: pointer; }
+a { color: var(--accent); text-decoration: none; }
+code, pre, .mono { font-family: var(--mono); font-size: 12px; }
+
+/* top bar */
+header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 24px; height: 56px;
+         padding: 0 20px; background: rgba(255,255,255,.85); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; }
+.logo { width: 26px; height: 26px; border-radius: 7px; background: var(--ink); color: #fff; display: grid;
+        place-items: center; font-size: 13px; }
+nav { display: flex; gap: 4px; }
+nav button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; color: var(--muted); font-weight: 500; }
+nav button:hover { background: var(--line-2); color: var(--ink); }
+nav button.on { background: var(--line-2); color: var(--ink); }
+.spacer { flex: 1; }
+.meta { color: var(--muted); font-size: 12px; display: flex; gap: 14px; align-items: center; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; margin-right: 6px; }
+
+/* generic pieces */
+.btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 6px 12px; border-radius: 8px;
+       font-weight: 500; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow); }
+.btn:hover { border-color: var(--faint); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-ink); }
+.btn:disabled { opacity: .5; cursor: default; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px;
+        font-weight: 500; border: 1px solid var(--line); color: var(--ink-2); background: var(--panel); white-space: nowrap; }
+.pill.accent { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
+.pill.alert { background: var(--alert-soft); border-color: transparent; color: var(--alert-ink); }
+.pill.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.empty { color: var(--muted); text-align: center; padding: 60px 20px; }
+.kbd { font-family: var(--mono); font-size: 11.5px; background: var(--line-2); border: 1px solid var(--line);
+       border-radius: 6px; padding: 1px 6px; color: var(--ink-2); }
+.section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+                 margin: 0 0 8px; }
+
+/* cases layout */
+main { height: calc(100% - 56px); }
+.view { display: none; height: 100%; }
+.view.on { display: flex; }
+.queue { width: 340px; flex-shrink: 0; border-right: 1px solid var(--line); background: var(--panel); display: flex;
+         flex-direction: column; }
+.queue-head { padding: 14px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+.search { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; background: var(--bg); }
+.search:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.kpi .k { font-size: 10.5px; color: var(--muted); }
+.kpi .v { font-weight: 600; font-size: 13.5px; letter-spacing: -.01em; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.filters button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 10px;
+                  font-size: 12px; color: var(--ink-2); }
+.filters button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.filters .n { color: var(--faint); margin-left: 4px; }
+.filters button.on .n { color: #d4d4d8; }
+.list { overflow-y: auto; flex: 1; }
+.item { padding: 12px 14px; border-bottom: 1px solid var(--line-2); cursor: pointer; display: grid; gap: 4px; border-left: 3px solid transparent; }
+.item:hover { background: var(--bg); }
+.item.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.item .msg { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .row { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+
+.detail { flex: 1; min-width: 0; overflow-y: auto; }
+.detail-inner { max-width: 1040px; margin: 0 auto; padding: 24px 28px 60px; }
+.dhead { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+.dhead h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: -.02em; }
+.quote { font-size: 15px; color: var(--ink-2); margin: 0; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+.stat { padding: 12px 14px; }
+.stat .k { font-size: 11.5px; color: var(--muted); }
+.stat .v { font-size: 16px; font-weight: 600; margin-top: 2px; letter-spacing: -.01em; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.tabs button { border: 0; background: none; padding: 8px 12px; color: var(--muted); font-weight: 500;
+               border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* flow timeline */
+.flow { position: relative; display: grid; gap: 12px; }
+.stage { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; position: relative; }
+.stage:not(:last-child)::before { content: ""; position: absolute; left: 16px; top: 34px; bottom: -12px; width: 2px; background: var(--line); }
+.num { width: 34px; height: 34px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); display: grid;
+       place-items: center; font-weight: 600; font-size: 13px; color: var(--ink-2); position: relative; z-index: 1; }
+.stage.llm .num { background: var(--accent); border-color: var(--accent); color: #fff; }
+.stage.bad .num { background: var(--alert); border-color: var(--alert); color: #fff; }
+.stage .card { overflow: hidden; }
+.shead { display: flex; align-items: center; gap: 10px; padding: 11px 14px; cursor: pointer; }
+.shead:hover { background: var(--bg); }
+.shead .t { font-weight: 600; }
+.shead .chev { margin-left: auto; color: var(--faint); transition: transform .15s; }
+.stage.open .chev { transform: rotate(90deg); }
+.sbody { display: none; border-top: 1px solid var(--line-2); padding: 12px 14px; }
+.stage.open .sbody { display: block; }
+.ssum { color: var(--muted); font-size: 12.5px; padding: 0 14px 11px 14px; margin-top: -6px; }
+
+/* rows inside a stage */
+.calls { display: grid; gap: 6px; }
+.call { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.call.indent { margin-left: 22px; }
+.chead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px;
+         cursor: pointer; font-size: 13px; }
+.chead:hover { background: var(--bg); }
+.chead .what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.call.llm { border-color: #c7d2fe; }
+.call.llm > .chead { background: var(--accent-soft); }
+.call.rejected { border-color: #fecdd3; }
+.call.rejected > .chead { background: var(--alert-soft); }
+.cbody { display: none; border-top: 1px solid var(--line-2); padding: 10px; background: var(--bg); }
+.call.open > .cbody { display: grid; gap: 10px; }
+.tag { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 5px; background: var(--line-2); color: var(--ink-2); }
+.tag.get { background: var(--accent-soft); color: var(--accent-ink); }
+.kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 12px; font-size: 12.5px; }
+.kv .k { color: var(--muted); }
+pre.json { margin: 0; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+           max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-word; line-height: 1.45; color: var(--ink-2); }
+pre.json .key { color: var(--accent-ink); }
+pre.json .str { color: var(--ink); }
+.label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px;
+         display: flex; justify-content: space-between; align-items: center; }
+.copy { border: 0; background: none; color: var(--faint); font-size: 11px; }
+.copy:hover { color: var(--accent); }
+.msgpart { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--panel); font-size: 12.5px; }
+.msgpart + .msgpart { margin-top: 6px; }
+.err { color: var(--alert-ink); background: var(--alert-soft); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+
+/* replies + evidence */
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.reply { padding: 14px; display: grid; gap: 10px; }
+.reply textarea { width: 100%; min-height: 120px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit;
+                  resize: vertical; background: var(--bg); }
+.reply textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.reply .text { white-space: pre-wrap; color: var(--ink-2); }
+.facts { display: grid; gap: 6px; }
+.fact { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; font-size: 13px; padding: 8px 10px; }
+.fact .id { font-family: var(--mono); font-size: 12px; color: var(--accent-ink); font-weight: 600; }
+.fact.u .id { color: var(--alert-ink); }
+.journey { display: flex; gap: 0; margin: 4px 0 20px; }
+.jstep { flex: 1; text-align: center; font-size: 11px; color: var(--muted); position: relative; padding-top: 18px; }
+.jstep::before { content: ""; position: absolute; top: 5px; left: 0; right: 0; height: 2px; background: var(--line); }
+.jstep::after { content: ""; position: absolute; top: 0; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%;
+                background: var(--panel); border: 2px solid var(--line); }
+.jstep.done::before, .jstep.done::after { background: var(--accent); border-color: var(--accent); }
+.jstep.current::after { background: var(--panel); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.jstep.current { color: var(--ink); font-weight: 600; }
+.checks { width: 100%; border-collapse: collapse; font-size: 13px; }
+.checks td, .checks th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+.checks th { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+
+/* scenarios + partners */
+.page { flex: 1; overflow-y: auto; }
+.page-inner { max-width: 1200px; margin: 0 auto; padding: 24px 28px 60px; }
+.page h2 { margin: 0 0 4px; font-size: 20px; letter-spacing: -.02em; }
+.page .lead { color: var(--muted); margin: 0 0 20px; }
+.sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.scard { padding: 14px; display: grid; gap: 8px; cursor: pointer; transition: border-color .15s, transform .15s; }
+.scard:hover { border-color: var(--faint); }
+.scard.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.scard h3 { margin: 0; font-size: 14px; letter-spacing: -.01em; }
+.refs { display: flex; gap: 4px; flex-wrap: wrap; }
+.drawer { position: fixed; top: 56px; right: 0; bottom: 0; width: min(620px, 100%); background: var(--panel); border-left: 1px solid var(--line);
+          box-shadow: -8px 0 24px rgba(24,24,27,.06); transform: translateX(100%); transition: transform .2s ease; z-index: 4;
+          display: flex; flex-direction: column; }
+.drawer.on { transform: none; }
+.drawer-head { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: flex-start; }
+.drawer-body { overflow-y: auto; padding: 16px 20px 40px; display: grid; gap: 16px; align-content: start; }
+.runbox { display: flex; gap: 8px; }
+.runbox input { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; }
+.events { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.events td, .events th { padding: 6px 8px; border-bottom: 1px solid var(--line-2); text-align: left; }
+.events th { font-size: 11px; color: var(--muted); font-weight: 600; }
+.ptable { width: 100%; border-collapse: collapse; }
+.ptable td, .ptable th { padding: 12px 14px; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: top; font-size: 13px; }
+.ptable th { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.pipeline { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; margin-bottom: 22px; }
+.pnode { flex: 1; min-width: 150px; padding: 12px; }
+.pnode .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+.pnode.llm { border-color: #c7d2fe; background: var(--accent-soft); }
+.arrow { align-self: center; color: var(--faint); }
+.spin { width: 14px; height: 14px; border: 2px solid var(--accent-soft); border-top-color: var(--accent); border-radius: 50%;
+        animation: spin .8s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--ink); color: #fff;
+         padding: 8px 14px; border-radius: 8px; font-size: 13px; transition: transform .2s; z-index: 10; }
+.toast.on { transform: translateX(-50%); }
+.runs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.runs button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; color: var(--ink-2); }
+.runs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.ekpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.cmp { padding: 16px; margin-bottom: 18px; }
+.cmp-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px 0; }
+.bars { display: grid; gap: 4px; }
+.bar { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.bar i { display: block; height: 10px; border-radius: 3px; background: var(--line); min-width: 2px; }
+.bar.win i { background: var(--accent); }
+.bar b { font-weight: 600; min-width: 64px; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.etable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.etable td, .etable th { padding: 9px 12px; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: top; }
+.etable th { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; position: sticky; top: 0; background: var(--panel); }
+.etable tr:hover td { background: var(--bg); }
+.etable .msg { color: var(--ink-2); max-width: 340px; }
+.etable .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 900px) {
+  .queue { width: 260px; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid2 { grid-template-columns: 1fr; }
+  .meta .hide-sm { display: none; }
+}
+nav button, .btn { white-space: nowrap; }
+@media (max-width: 700px) {
+  header { gap: 10px; padding: 0 12px; } .brand span:last-child { display: none; } .brand { font-size: 0; }
+  .view.on { flex-direction: column; } .queue { width: 100%; max-height: 38%; border-right: 0; border-bottom: 1px solid var(--line); }
+  .detail-inner, .page-inner { padding: 16px; } .dhead { flex-direction: column; } .stats { grid-template-columns: 1fr 1fr; }
+  .meta a.btn:not(#lfProject) { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">X</span>Xindus Ops <span class="muted" style="font-weight:500">· technical</span></div>
+  <nav id="nav">
+    <button data-view="cases" class="on">Cases</button>
+    <button data-view="scenarios">Scenarios</button>
+    <button data-view="partners">Partner APIs</button>
+    <button data-view="evals">Evals</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="meta">
+    <span id="agent" class="hide-sm"></span>
+    <a id="lfProject" class="btn" target="_blank" rel="noopener" style="display:none">Langfuse ↗</a>
+    <a class="btn" href="/" target="_blank">Customer chat ↗</a>
+    <a class="btn" href="/ops">← Simple inbox</a>
+  </div>
+</header>
+
+<main>
+  <!-- CASES -->
+  <section class="view on" id="view-cases">
+    <aside class="queue">
+      <div class="queue-head">
+        <div class="kpis" id="kpis"></div>
+        <input id="search" class="search" placeholder="Search message, shipment, status…">
+        <div class="filters" id="filters"></div>
+      </div>
+      <div class="list" id="list"></div>
+    </aside>
+    <div class="detail" id="detail"><div class="empty" style="padding-top:120px">
+      <div style="font-size:15px;color:var(--ink);font-weight:600;margin-bottom:6px">Pick a case to see its full flow</div>
+      Run one from <a href="#" data-go="scenarios">Scenarios</a> or <a href="#" data-go="evals">Evals</a>, or ask in the <a href="/" target="_blank">customer chat</a>.
+      <div style="margin-top:14px" class="small"><span class="kbd">j</span> <span class="kbd">k</span> move through cases · <span class="kbd">/</span> search</div></div></div>
+  </section>
+
+  <!-- SCENARIOS -->
+  <section class="view" id="view-scenarios">
+    <div class="page"><div class="page-inner">
+      <h2>Scenarios</h2>
+      <p class="lead">The 20 mock shipments behind the partner APIs. Open one to see the raw feed each partner returns, then run it through the full pipeline.</p>
+      <div class="sgrid" id="sgrid"></div>
+    </div></div>
+    <aside class="drawer" id="drawer"></aside>
+  </section>
+
+  <!-- PARTNERS -->
+  <section class="view" id="view-partners">
+    <div class="page"><div class="page-inner">
+      <h2>How a case flows</h2>
+      <p class="lead">Every enquiry goes through these stages. Only the agent stage calls the LLM (usually once); everything else is plain code.</p>
+      <div class="pipeline" id="pipeline"></div>
+      <h2>Partner APIs</h2>
+      <p class="lead">Where the data comes from. Each partner is queried with its own reference number and reports in its own time zone; codes are mapped to our milestones.</p>
+      <div class="card"><table class="ptable" id="ptable"></table></div>
+    </div></div>
+  </section>
+<!-- EVALS -->
+  <section class="view" id="view-evals">
+    <div class="page"><div class="page-inner">
+      <h2>Evals</h2>
+      <p class="lead">Each run sends the same customer messages through the agent, and a plain script (no LLM) grades every reply on six questions taken from the brief.
+        Traps are built to trick it. Run <span class="kbd">python -m evals.run_evals</span> to add a run; click <b>Run</b> on a row to watch that message go through the live pipeline.</p>
+      <div class="runs" id="runs"></div>
+      <div id="evalbody"><div class="empty">No saved eval runs yet.</div></div>
+    </div></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ms = v => v == null ? "" : v >= 1000 ? (v / 1000).toFixed(1) + " s" : Math.round(v) + " ms";
+const ago = iso => { const s = (Date.now() - new Date(iso)) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + " min ago" : Math.floor(s / 3600) + " h ago"; };
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2200); }
+function json(obj) {
+  const s = esc(JSON.stringify(obj, null, 2));
+  return s.replace(/(&quot;[^&]*?&quot;)(\s*:)/g, '<span class="key">$1</span>$2');
+}
+function jsonBlock(title, obj) {
+  const id = "j" + Math.random().toString(36).slice(2, 8);
+  window[id] = obj;
+  return `<div><div class="label">${esc(title)}<button class="copy" onclick="navigator.clipboard.writeText(JSON.stringify(window['${id}'],null,2));toast('Copied')">copy</button></div><pre class="json">${json(obj)}</pre></div>`;
+}
+
+const STATE = {
+  processing: ["Running", "accent"], auto_sent: ["Auto-sent", "accent"], awaiting_review: ["Needs review", "dark"],
+  escalated: ["Escalated", "alert"], human_sent: ["Sent by ops", ""], failed: ["Failed", "alert"],
+};
+const pill = (text, kind = "") => `<span class="pill ${kind}">${esc(text)}</span>`;
+const statePill = s => pill(...(STATE[s] || [s, ""]));
+
+let info = {}, cases = [], selected = null, caseData = null, filter = "all", query = "", lastQueue = "", lastDetail = "";
+const open = new Set(["stage:agent"]);   // which collapsible sections are expanded (survives redraws)
+let tab = "flow";
+
+/* ---------- navigation ---------- */
+const VIEWS = ["cases", "scenarios", "partners", "evals"];
+function go(view) {
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + view));
+  location.hash = view;
+}
+$("#nav").onclick = e => e.target.dataset.view && go(e.target.dataset.view);
+window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (VIEWS.includes(v)) go(v); });
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); go(g.dataset.go); } });
+
+/* ---------- queue ---------- */
+const FILTERS = [["all", "All"], ["review", "Needs a human"], ["auto_sent", "Auto-sent"], ["processing", "Running"]];
+const matches = (c, f) => f === "all" || (f === "review" ? ["awaiting_review", "escalated", "failed"].includes(c.state) : c.state === f);
+
+async function loadCases() {
+  try { cases = await (await fetch("/api/cases")).json(); } catch { return; }
+  const key = JSON.stringify([cases, filter, query, selected]);
+  if (key !== lastQueue) { lastQueue = key; drawQueue(); }
+  if (selected) loadCase(selected);
+}
+function drawKpis() {
+  const done = cases.filter(c => c.state !== "processing" && c.action);
+  const avg = k => done.length ? done.reduce((a, c) => a + (c[k] || 0), 0) / done.length : 0;
+  const auto = done.length ? Math.round(100 * done.filter(c => c.action === "AUTO_SEND").length / done.length) : 0;
+  $("#kpis").innerHTML = [["Auto-sent", done.length ? auto + "%" : "–"], ["LLM calls", done.length ? avg("llm_calls").toFixed(1) : "–"],
+    ["Tokens", done.length ? Math.round(avg("tokens")).toLocaleString() : "–"], ["Avg time", done.length ? ms(avg("ms")) : "–"]]
+    .map(([k, v]) => `<div class="kpi" title="Average over ${done.length} finished cases"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+}
+function drawQueue() {
+  drawKpis();
+  $("#filters").innerHTML = FILTERS.map(([k, label]) =>
+    `<button data-f="${k}" class="${filter === k ? "on" : ""}">${label}<span class="n">${cases.filter(c => matches(c, k)).length}</span></button>`).join("");
+  const q = query.toLowerCase();
+  const shown = cases.filter(c => matches(c, filter) && (!q || [c.message, c.shipment_id, c.status, c.state].join(" ").toLowerCase().includes(q)));
+  $("#list").innerHTML = shown.length ? shown.map(c => `
+    <div class="item ${c.id === selected ? "on" : ""}" data-id="${c.id}">
+      <div class="row">${statePill(c.state)}${c.source === "scenario" ? pill("scenario") : ""}${c.parts > 1 ? pill(c.parts + " messages") : ""}${c.focus ? pill("1 of several: " + c.focus) : ""}<span style="margin-left:auto">${ago(c.created)}</span></div>
+      <div class="msg">${esc(c.message)}</div>
+      <div class="row"><span class="mono">${esc(c.shipment_id || "—")}</span>${c.status ? "· " + esc(c.status.replaceAll("_", " ").toLowerCase()) : ""}
+        ${c.intent && c.intent !== "tracking" && c.status !== "OFF_TOPIC" ? pill(INTENT_LABEL(c.intent), c.path === "quick_reply" ? "" : "alert") : ""}
+        ${c.ms ? `<span style="margin-left:auto">${c.llm_calls ?? 0} LLM · ${ms(c.ms)}</span>` : ""}</div>
+    </div>`).join("") : `<div class="empty small">No cases yet.<br>Ask something in the <a href="/" target="_blank">customer chat</a> or run a <a href="#" data-go="scenarios">scenario</a>.</div>`;
+}
+$("#filters").onclick = e => { const b = e.target.closest("button"); if (b) { filter = b.dataset.f; lastQueue = ""; drawQueue(); } };
+$("#search").oninput = e => { query = e.target.value; drawQueue(); };
+$("#list").onclick = e => { const it = e.target.closest(".item"); if (it) select(it.dataset.id); };
+
+function select(id) { selected = id; lastDetail = ""; lastQueue = ""; drawQueue(); loadCase(id); }
+
+/* ---------- case detail ---------- */
+async function loadCase(id) {
+  const c = await (await fetch(`/api/cases/${id}`)).json();
+  const key = JSON.stringify(c);
+  if (id !== selected || key === lastDetail) return;
+  lastDetail = key; caseData = c; drawDetail();
+}
+
+function drawDetail() {
+  const c = caseData, r = c.result || {};
+  const el = $("#detail");
+  const scroll = el.scrollTop;
+  if (c.state === "processing") {
+    el.innerHTML = `<div class="detail-inner">${head(c, r)}
+      <div class="card" style="padding:28px;display:flex;gap:12px;align-items:center"><span class="spin"></span>
+      <div><b>Working on it…</b><div class="muted small">Case file → ${esc(info.agent || "agent")} agent → final checks → routing.</div></div></div></div>`;
+    return;
+  }
+  if (r.error) { el.innerHTML = `<div class="detail-inner">${head(c, r)}<div class="err">${esc(r.error)}</div></div>`; return; }
+  const llm = (r.tool_calls || []).filter(x => x.kind === "llm");
+  const tokens = llm.reduce((a, x) => a + (x.tokens?.input || 0) + (x.tokens?.output || 0), 0);
+  const passed = (r.checks || []).filter(x => x.passed).length;
+  el.innerHTML = `<div class="detail-inner">
+    ${head(c, r)}
+    <div class="journey">${(r.status === "OFF_TOPIC" ? [] : r.journey || []).map(j => `<div class="jstep ${j.done ? "done" : ""} ${j.current ? "current" : ""}">${esc(j.label)}${j.date ? `<div class="faint">${esc(j.date)}</div>` : ""}</div>`).join("")}</div>
+    <div class="stats">
+      <div class="card stat"><div class="k">Decision</div><div class="v">${esc((r.decision?.action || "").replace("_", " "))}</div></div>
+      <div class="card stat"><div class="k">Guard checks</div><div class="v" style="color:${passed === r.checks?.length ? "inherit" : "var(--alert)"}">${passed} / ${r.checks?.length}</div></div>
+      <div class="card stat"><div class="k">LLM calls · tokens</div><div class="v">${llm.length} · ${tokens.toLocaleString()}</div></div>
+      <div class="card stat"><div class="k">Total time</div><div class="v">${ms((r.flow || []).reduce((a, s) => a + (s.ms || 0), 0))}</div></div>
+    </div>
+    <div class="tabs" id="tabs">${[["flow", "Full flow"], ["replies", "Replies"], ["evidence", "Evidence"], ["checks", "Guard checks"]]
+      .map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}</div>
+    <div id="tabbody">${({ flow: flowTab, replies: repliesTab, evidence: evidenceTab, checks: checksTab })[tab](c, r)}</div>
+  </div>`;
+  el.scrollTop = scroll;
+}
+
+function head(c, r) {
+  const lf = r.trace_url ? `<a class="btn primary" href="${esc(r.trace_url)}" target="_blank" rel="noopener">Open trace in Langfuse ↗</a>`
+                         : `<span class="pill" title="Set LANGFUSE keys in .env">Langfuse off</span>`;
+  return `<div class="dhead"><div style="min-width:0">
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">${statePill(c.state)}${r.agent ? pill("agent: " + r.agent) : ""}
+        <span class="muted small">case ${esc(c.id)} · ${ago(c.created)}</span></div>
+      <h1>${esc(r.shipment_id || (r.status === "OFF_TOPIC" ? "Not about a shipment" : "No shipment found"))}${r.status && r.status !== "OFF_TOPIC" ? ` <span class="muted" style="font-weight:500">· ${esc(r.status.replaceAll("_", " ").toLowerCase())}</span>` : ""}</h1>
+      <p class="quote">“${esc(c.message)}”</p></div>${lf}</div>`;
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; drawDetail(); return; }
+  const tog = e.target.closest("[data-toggle]");
+  if (tog && !e.target.closest("a,button.copy")) {
+    const k = tog.dataset.toggle; open.has(k) ? open.delete(k) : open.add(k);
+    (tog.closest(".call") || tog.closest(".stage") || tog.parentElement).classList.toggle("open", open.has(k));
+  }
+});
+
+/* --- the flow tab: every stage, and inside it every API call and LLM call --- */
+const STAGE_ICON = { received: "1", router: "2", guard_diagnosis: "3", agent: "4", final_checks: "5", routing: "6", reply: "7" };
+const INTENT_LABEL = i => (i || "").replaceAll("_", " ");
+
+function flowTab(c, r) {
+  return `<div class="flow">${(r.flow || []).map(s => stage(s, c, r)).join("")}</div>`;
+}
+
+function stage(s, c, r) {
+  const key = "stage:" + s.key;
+  const isLLM = s.key === "agent" && !["rules", "template"].includes(s.agent) || (s.key === "agent" && s.error) || (s.key === "router" && s.source === "jev");
+  const bad = (s.key === "final_checks" && s.failed?.length) || (s.key === "agent" && s.error) || (s.key === "routing" && s.action === "ESCALATE");
+  let summary = "", body = "";
+  switch (s.key) {
+    case "received":
+      summary = (s.messages > 1 ? `<b>${s.messages} messages read together</b> · ` : "")
+              + (s.reference ? `Reference <span class="mono">${esc(s.reference)}</span> (from ${esc(s.reference_source)})` : "No shipment number in the message");
+      body = jsonBlock("Input", { message: s.message, reference: s.reference, reference_source: s.reference_source });
+      break;
+    case "router":
+      summary = `<b>${esc(INTENT_LABEL(s.intent))}</b> · confidence ${(s.confidence ?? 0).toFixed(2)} → `
+              + (s.path === "quick_reply" ? "fixed reply, no shipment lookup" : "shipment agent")
+              + (s.handover ? ` · <span style="color:var(--alert-ink)">hand to a person: ${esc(s.handover)}</span>` : "")
+              + (s.source !== "jev" ? ` · <span class="muted">${esc(s.source)}${s.note ? ": " + esc(s.note) : ""}</span>` : "");
+      body = `<p class="muted small" style="margin:0 0 10px">${s.source === "jev"
+                ? "TypeSafe <b>Jev</b> (via OpenRouter) answers two typed questions about the message: what the customer wants, and whether it is about a parcel. Its answer is validated with Pydantic before use."
+                : "Keyword router (no Jev key, or Jev failed): it only catches the obvious and sends everything else to the agent."}
+              Plain code then picks the path: only a confident, parcel-free message gets a fixed reply; abuse and change requests go to a person.</p>
+              <div class="grid2">${jsonBlock("Decision (after validation + policy)", { intent: s.intent, confidence: s.confidence, about_parcel: s.about_parcel, path: s.path, handover: s.handover || null, note: s.note || null })}
+              ${jsonBlock("Probabilities · cost", { probabilities: s.probabilities, cost_usd: s.cost_usd, ms: s.ms, source: s.source })}</div>
+              ${s.request && Object.keys(s.request).length ? `<div style="margin-top:10px">${jsonBlock("Sent to Jev · POST openrouter.ai/api/alpha/decisions", s.request)}</div>` : ""}
+              ${s.response && Object.keys(s.response).length ? `<div style="margin-top:10px">${jsonBlock("Jev's raw answer (validated with Pydantic before use)", s.response)}</div>` : ""}`;
+      break;
+    case "guard_diagnosis":
+      { const n = s.calls.filter(x => x.tool === "query_partner").length;
+        summary = (n ? `${n} partner APIs queried once, in plain code` : "No shipment matched, so no partner was asked") + ` → ${esc(s.diagnosis?.status || "")}`; }
+      body = `<p class="muted small" style="margin:0 0 10px">Every partner is asked once and the rules diagnose the shipment. This case file is handed to the agent, and it is also the guard's ground truth: the LLM cannot change it.</p>
+              <div class="calls">${s.calls.map((x, i) => callRow(x, key + ":" + i)).join("")}</div>
+              <div style="margin-top:10px">${jsonBlock("Case file (ground truth)", s.diagnosis)}</div>`;
+      break;
+    case "agent":
+      if (s.agent === "template") {
+        summary = `No LLM call · ${esc(s.template_reason || "template")}`;
+        body = `<p class="muted small" style="margin:0">Code wrote this reply from the case file: every sentence is built from a fact, so it passes the guard by construction. The LLM is used only when a message asks more than where/when, the parcel has a problem, or a person takes over.</p>`;
+        break;
+      }
+      summary = s.error ? `<span style="color:var(--alert-ink)">${esc(s.error)}</span> → rule-based fallback`
+              : `${s.llm_calls} LLM call${s.llm_calls === 1 ? "" : "s"} · ${(s.tokens.input + s.tokens.output).toLocaleString()} tokens · ${s.partner_api_calls ?? 0} extra partner API calls`
+                + (s.escalate_reason ? ` · <span style="color:var(--alert-ink)">asked for a person: ${esc(s.escalate_reason)}</span>` : "");
+      body = (s.error ? `<div class="err" style="margin-bottom:10px">Agent failed: ${esc(s.error)}. Used the rule-based agent instead (flag AGENT_FALLBACK).</div>
+              ${s.failed_calls?.length ? `<div class="label">Calls before the failure</div><div class="calls" style="margin-bottom:12px">${agentCalls(s.failed_calls, key + ":f")}</div>` : ""}` : "")
+           + `<p class="muted small" style="margin:0 0 10px">${s.agent === "rules" ? "Rule-based agent: no LLM, fixed templates over the case file." :
+              (s.mode === "casefile" ? "The agent read the case file, decided who to message and whether a person must take over, and wrote the drafts. It only looks things up itself when the case file cannot answer. " : "")
+              + "Each <b>LLM call</b> shows exactly what was sent and what came back. Indented under it are the tools that response asked for."}
+              ${r.trace_url ? ` Same calls in <a href="${esc(r.trace_url)}" target="_blank">Langfuse ↗</a>.` : ""}</p>
+              <div class="calls">${agentCalls(s.calls, key)}</div>`;
+      break;
+    case "final_checks":
+      summary = `${s.passed} / ${s.total} passed` + (s.failed.length ? ` · failed: ${s.failed.map(esc).join(", ")}` : "");
+      body = checksTable(r.checks);
+      break;
+    case "routing":
+      summary = `${esc(s.action.replace("_", " "))}` + (s.reasons.length ? ` — ${esc(s.reasons[0])}${s.reasons.length > 1 ? ` (+${s.reasons.length - 1})` : ""}` : "");
+      body = `<div class="label">Customer reply</div><ul style="margin:0 0 10px;padding-left:18px">${s.reasons.map(x => `<li>${esc(x)}</li>`).join("") || "<li>All checks passed, nothing sensitive: safe to send automatically.</li>"}</ul>`
+        + (s.notes?.length ? `<div class="label">Notes (do not hold the reply)</div><ul style="margin:0 0 10px;padding-left:18px">${s.notes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "")
+        + `<div class="label">Parcel task</div>` + (s.task ? `<p style="margin:0">${s.task.kind === "person" ? `<b>A person must act</b> (${s.task.why.map(esc).join(", ")})` : "<b>Routine</b>: partner message sent automatically"}${s.task.partner ? ` · ${esc(s.task.partner)} ref ${esc(s.task.reference || "")}` : ""}</p>${s.task.ask ? `<p class="muted small" style="margin:4px 0 0">${esc(s.task.ask)}</p>` : ""}` : `<p class="muted small" style="margin:0">None: the parcel needs no chasing.</p>`)
+        + (s.contact_count > 1 ? `<p class="muted small" style="margin:8px 0 0">Turn ${s.contact_count} about this shipment in this chat (a person takes over from turn 3).</p>` : "");
+      if (s.task?.kind === "person") summary += " · parcel task for a person";
+      break;
+    case "reply":
+      summary = s.sent ? (r.agent === "router" ? "Fixed reply sent to the customer" : "Agent's reply sent to the customer") : `Holding message sent; real reply waits for a human (${esc(s.held_for.replace("_", " ").toLowerCase())})`;
+      body = `<div class="msgpart" style="white-space:pre-wrap">${esc(s.text)}</div>` + (s.sent ? "" : `<p class="small muted" style="margin:8px 0 0">Review and send the drafted reply in the <a href="#" data-tab="replies">Replies</a> tab.</p>`);
+      break;
+  }
+  return `<div class="stage ${isLLM ? "llm" : ""} ${bad ? "bad" : ""} ${open.has(key) ? "open" : ""}">
+    <div class="num">${STAGE_ICON[s.key] || "•"}</div>
+    <div class="card"><div class="shead" data-toggle="${key}"><span class="t">${esc(s.title)}</span>${pill(s.actor === "plain code" ? "plain code" : s.actor, isLLM ? "accent" : "")}
+      <span class="muted small">${ms(s.ms)}</span><span class="chev">›</span></div>
+      <div class="ssum">${summary}</div><div class="sbody">${body}</div></div></div>`;
+}
+
+function agentCalls(calls, key) {
+  return calls.map((x, i) => callRow(x, key + ":" + i, x.kind !== "llm" && x.llm_call != null)).join("");
+}
+
+function callRow(x, key, indent = false) {
+  const isOpen = open.has(key);
+  let icon, what, cls = "", body = "";
+  if (x.kind === "llm") {
+    cls = "llm";
+    icon = `<span class="tag" style="background:var(--accent);color:#fff">LLM #${x.llm_call}</span>`;
+    what = `<b>${esc(x.model || x.tool)}</b> · ${esc(x.outcome)}`;
+    body = `<div class="kv"><span class="k">Tokens</span><span>${x.tokens?.input?.toLocaleString()} in · ${x.tokens?.output?.toLocaleString()} out</span>
+              <span class="k">Latency</span><span>${ms(x.ms)}</span></div>
+            ${partsBlock("Sent to the model (new message this turn)", x.sent)}
+            ${partsBlock("Received from the model", x.received)}
+            <p class="small muted" style="margin:0">The full conversation (system prompt + all earlier turns) is in the Langfuse generation.</p>`;
+  } else if (x.kind === "submit") {
+    const rejected = !x.outcome.startsWith("accepted");
+    cls = rejected ? "rejected" : "";
+    icon = `<span class="tag">submit_verdict</span>`;
+    what = rejected ? `<span style="color:var(--alert-ink)">${esc(x.outcome)}</span>` : `Guard review: <b>accepted</b>`;
+    body = jsonBlock("Verdict the LLM submitted", x.verdict);
+  } else {
+    const req = x.request;
+    icon = req ? `<span class="tag get">${esc(req.endpoint.split(" ")[0])}</span>` : `<span class="tag">${esc(x.tool)}</span>`;
+    what = req ? `<b>${esc(req.api)}</b> <span class="mono muted">${esc(req.endpoint.split(" ").slice(1).join(" "))}</span>` : `<b>${esc(x.tool)}</b> <span class="muted">${esc(JSON.stringify(x.args))}</span>`;
+    what += ` <span class="muted">→ ${esc(x.outcome)}</span>`;
+    if (x.outcome.startsWith("error") || x.outcome.startsWith("unavailable")) cls = "rejected";
+    body = (req ? `<div class="kv"><span class="k">Partner</span><span>${esc(req.api)}</span><span class="k">Endpoint</span><span class="mono">${esc(req.endpoint)}</span>
+              <span class="k">Keyed by</span><span>${esc(req.keyed_by)}</span><span class="k">Times in</span><span>${esc(req.timezone)}</span></div>` : "")
+         + jsonBlock("Arguments", x.args) + jsonBlock("Response", x.response);
+  }
+  return `<div class="call ${cls} ${indent ? "indent" : ""} ${isOpen ? "open" : ""}">
+    <div class="chead" data-toggle="${key}">${icon}<span class="what">${what}</span><span class="muted small">${ms(x.ms)}</span></div>
+    <div class="cbody">${body}</div></div>`;
+}
+
+function partsBlock(title, msg) {
+  if (!msg) return "";
+  const parts = (msg.parts || []).map(p => {
+    if (p.text != null) return `<div class="msgpart" style="white-space:pre-wrap">${esc(p.text)}</div>`;
+    if (p.function_call) return `<div class="msgpart"><span class="tag get">call</span> <b>${esc(p.function_call.name)}</b><pre class="json" style="margin-top:6px">${json(p.function_call.args)}</pre></div>`;
+    if (p.function_response) return `<div class="msgpart"><span class="tag">result</span> <b>${esc(p.function_response.name || p.function_response.id || "")}</b><pre class="json" style="margin-top:6px">${json(p.function_response.response)}</pre></div>`;
+    return "";
+  }).join("");
+  return `<div><div class="label">${esc(title)}</div>${parts || '<div class="muted small">(empty)</div>'}</div>`;
+}
+
+/* --- replies tab --- */
+function repliesTab(c, r) {
+  const d = r.drafts || {}, needs = ["awaiting_review", "escalated", "failed"].includes(c.state);
+  const consumer = `<div class="card reply">
+      <div style="display:flex;align-items:center;gap:8px"><b>Customer</b>${c.state === "auto_sent" ? pill("sent automatically", "accent") : c.state === "human_sent" ? pill("sent by ops") : pill("waiting for you", "dark")}</div>
+      ${needs ? `<textarea id="replybox">${esc(d.consumer?.text || "")}</textarea>
+        <div style="display:flex;gap:8px;align-items:center"><button class="btn primary" onclick="approve()">Approve & send</button>
+        <span class="muted small">Cites ${esc((d.consumer?.cited_ids || []).join(", ") || "nothing")}</span></div>`
+        : `<div class="text">${esc(d.consumer?.text || "")}</div>`}</div>`;
+  const partner = d.partner ? `<div class="card reply"><div style="display:flex;align-items:center;gap:8px"><b>Partner${r.contact ? " · " + esc(r.contact) : ""}</b>
+      ${c.partner_state === "approved" ? pill("approved", "accent") : c.partner_state === "queued" ? pill("queued for approval", "dark") : pill("not needed")}</div>
+      <div class="text">${esc(d.partner.text)}</div>
+      ${c.partner_state === "queued" ? `<div><button class="btn" onclick="approvePartner()">Approve partner message</button></div>` : ""}</div>` : "";
+  const seller = d.seller ? `<div class="card reply"><b>Seller</b><div class="text">${esc(d.seller.text)}</div></div>` : "";
+  const notes = (r.notes || []).length ? `<div class="card reply"><b>Notes</b>${r.notes.map(n => `<div class="small">${esc(n)}</div>`).join("")}</div>` : "";
+  return `<div style="display:grid;gap:14px">${consumer}<div class="grid2">${partner}${seller}</div>${notes}</div>`;
+}
+async function approve() { await post(`/api/cases/${selected}/approve`, { text: $("#replybox").value }); toast("Sent to customer"); }
+async function approvePartner() { await post(`/api/cases/${selected}/approve-partner`, {}); toast("Partner message approved"); }
+async function post(url, body) {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  lastDetail = ""; lastQueue = ""; loadCases(); return res.json();
+}
+
+/* --- evidence + checks tabs --- */
+function evidenceTab(c, r) {
+  const fact = (e, u) => `<div class="card fact ${u ? "u" : ""}"><span class="id">${esc(e.id)}</span><span>${esc(e.text)}
+      ${e.date ? `<span class="muted small"> · ${esc(e.date)}</span>` : ""}${e.event_ids ? `<div class="muted small mono">events ${esc(e.event_ids.join(", "))}</div>` : ""}</span></div>`;
+  const b = r.bottleneck;
+  return `${b ? `<div class="card reply" style="margin-bottom:14px"><div class="section-title">Bottleneck</div><div><b>${esc(b.step)}</b> · held by ${esc(b.holder)}</div><div class="muted">${esc(b.reason)}</div></div>` : ""}
+    ${(r.flags || []).length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">${r.flags.map(f => pill(f, "alert")).join("")}</div>` : ""}
+    <div class="grid2"><div><div class="section-title">Facts the replies may cite</div><div class="facts">${(r.facts || []).map(e => fact(e)).join("") || '<span class="muted">None</span>'}</div></div>
+    <div><div class="section-title">Unknowns (must not be guessed)</div><div class="facts">${(r.unknowns || []).map(e => fact(e, true)).join("") || '<span class="muted">None</span>'}</div></div></div>`;
+}
+function checksTab(c, r) { return `<div class="card">${checksTable(r.checks)}</div>`; }
+function checksTable(checks = []) {
+  // grouped into the four plain questions (Grounded · Honest · No promises · Complete and clear)
+  const order = [...new Set(checks.map(x => x.family || ""))];
+  const sorted = order.flatMap(f => checks.filter(x => (x.family || "") === f));
+  return `<table class="checks"><tr><th>Question</th><th>Check</th><th>Type</th><th>Result</th><th>Detail</th></tr>${sorted.map((x, i) => `<tr>
+    <td class="muted">${i && sorted[i - 1].family === x.family ? "" : esc(x.family || "")}</td><td><b>${esc(x.name)}</b></td><td>${pill(x.severity, x.severity === "hard" ? "dark" : "")}</td>
+    <td>${x.passed ? pill("pass", "accent") : pill("fail", "alert")}</td><td class="muted">${esc(x.detail)}</td></tr>`).join("")}</table>`;
+}
+
+/* ---------- scenarios ---------- */
+let scenarios = [], partners = [], currentScenario = null;
+const REF_LABEL = { xindus: "Xindus", awb: "AWB", customs_entry: "US entry", fedex: "FedEx" };
+
+function drawScenarios() {
+  $("#sgrid").innerHTML = scenarios.map(s => `<div class="card scard ${currentScenario === s.id ? "on" : ""}" data-sid="${s.id}">
+    <div style="display:flex;gap:6px;align-items:center"><span class="mono" style="font-weight:600">${esc(s.id)}</span>
+      ${Object.keys(s.simulate || {}).length ? pill("API timeout", "alert") : ""}<span class="muted small" style="margin-left:auto">due ${esc(s.promised_delivery)}</span></div>
+    <h3>${esc(s.scenario)}</h3>
+    <div class="muted small">${esc(s.seller)} · ${esc(s.origin)} → ${esc(s.destination)}</div>
+    <div class="refs">${Object.entries(s.refs).filter(([, v]) => v).map(([k, v]) => `<span class="kbd">${REF_LABEL[k] || k} ${esc(v)}</span>`).join("")}</div></div>`).join("");
+}
+$("#sgrid").onclick = e => { const card = e.target.closest("[data-sid]"); if (card) openScenario(card.dataset.sid); };
+
+function openScenario(id) {
+  currentScenario = id; drawScenarios();
+  const s = scenarios.find(x => x.id === id);
+  const feeds = partners.map(p => {
+    const ref = s.refs[p.ref_field], feed = s.feeds[p.partner];
+    const timeout = s.simulate?.[p.partner] === "timeout";
+    const endpoint = p.endpoint.replace("{ref}", ref || "—");
+    return `<div class="card" style="overflow:hidden">
+      <div style="padding:10px 12px;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line-2)">
+        <b>${esc(p.name)}</b>${!ref ? pill("not involved yet") : timeout ? pill("times out", "alert") : pill((feed?.events || []).length + " events", "accent")}</div>
+      <div style="padding:10px 12px;display:grid;gap:8px">
+        <div class="mono small"><span class="tag get">${esc(endpoint.split(" ")[0])}</span> ${esc(endpoint.split(" ").slice(1).join(" "))}</div>
+        ${ref && feed ? `<table class="events"><tr><th>Event</th><th>Code</th><th>Our milestone</th><th>Local time</th><th>Where</th></tr>
+          ${feed.events.map(ev => `<tr><td class="mono">${esc(ev.id)}</td><td><span class="kbd">${esc(ev.code)}</span></td>
+            <td class="${p.codes[ev.code] ? "" : "muted"}">${esc(p.codes[ev.code] || "ignored (noise)")}</td><td class="mono">${esc(ev.time)}</td><td>${esc(ev.location || "")}</td></tr>`).join("")}</table>
+          <div class="muted small">last_updated ${esc(feed.last_updated)}</div>` : ""}
+      </div></div>`;
+  }).join("");
+  $("#drawer").innerHTML = `<div class="drawer-head"><div style="flex:1;min-width:0"><div class="mono muted small">${esc(s.id)}</div>
+      <div style="font-weight:600;font-size:16px;letter-spacing:-.01em">${esc(s.scenario)}</div>
+      <div class="muted small">${esc(s.seller)} · ${esc(s.origin)} → ${esc(s.destination)} · promised ${esc(s.promised_delivery)}</div></div>
+      <button class="btn" onclick="closeDrawer()">✕</button></div>
+    <div class="drawer-body">
+      <div><div class="section-title">Run it as a customer message</div>
+        <div class="runbox"><input id="runmsg" value="Hi, where is my order ${esc(s.id)}? It hasn't arrived yet.">
+        <button class="btn primary" id="runbtn" onclick="runScenario()">Run ▸</button></div>
+        <div class="muted small" style="margin-top:6px">Tip: try the FedEx number or the AWB instead. The agent resolves any of them.</div></div>
+      <div><div class="section-title">What each partner API returns</div><div style="display:grid;gap:10px">${feeds}</div></div>
+    </div>`;
+  $("#drawer").classList.add("on");
+}
+function closeDrawer() { $("#drawer").classList.remove("on"); currentScenario = null; drawScenarios(); }
+async function runScenario() {
+  $("#runbtn").disabled = true;
+  const c = await (await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" },
+                                              body: JSON.stringify({ message: $("#runmsg").value }) })).json();
+  closeDrawer(); go("cases"); filter = "all"; tab = "flow"; open.add("stage:agent"); select(c.id); loadCases();
+}
+
+/* ---------- partners + pipeline overview ---------- */
+function drawPartners() {
+  const nodes = [["1", "Message in", "customer chat + earlier turns"], ["2", "Router", (info.router === "jev" ? "Jev" : "keywords") + " · typed intent → path", info.router === "jev"],
+                 ["3", "Case file", "plain code · each partner once"],
+                 ["4", "Agent", (info.agent || "") + " · decides, drafts, escalates", true], ["5", "Final checks", "plain code · 13 checks, 4 questions"],
+                 ["6", "Routing", "auto-send / review / escalate"], ["7", "Reply", "customer · seller · partner"]];
+  $("#pipeline").innerHTML = nodes.map(([n, t, d, llm], i) => `${i ? '<span class="arrow">→</span>' : ""}<div class="card pnode ${llm ? "llm" : ""}"><div class="k">Step ${n}</div><b>${t}</b><div class="muted small">${esc(d)}</div></div>`).join("");
+  $("#ptable").innerHTML = `<tr><th>Partner</th><th>Endpoint</th><th>Keyed by</th><th>Time zone</th><th>Codes → our milestones</th></tr>` +
+    partners.map(p => `<tr><td><b>${esc(p.name)}</b><div class="muted small mono">${esc(p.partner)}</div></td>
+      <td class="mono small">${esc(p.endpoint)}</td><td>${esc(p.keyed_by)}</td><td class="muted">${esc(p.timezone)}</td>
+      <td><div style="display:grid;gap:3px">${Object.entries(p.codes).map(([k, v]) => `<div class="small"><span class="kbd">${esc(k)}</span> → ${esc(v)}</div>`).join("")}</div></td></tr>`).join("");
+}
+
+/* ---------- evals ---------- */
+const EVAL_Q = {
+  diagnosis: ["Right diagnosis", "Brief: compare where it is against where it should be"],
+  grounded: ["Every claim grounded", "Brief: every claim traces back to an event; no invented dates"],
+  honest: ["Honest about unknowns", "Brief: says clearly what it doesn't know"],
+  answer: ["Expected answer", "Brief: test messages with expected answers (says / never says / no promises)"],
+  drafts: ["Three audiences", "Brief: draft replies for the consumer, the seller and the partner"],
+  handling: ["Right handling", "Who sends the reply, the parcel task, how the router read it"],
+};
+const QSHORT = { diagnosis: "Diag", grounded: "Grnd", honest: "Hnst", answer: "Ans", drafts: "Drft", handling: "Hand" };
+let evals = { runs: [], cases: [] }, runIdx = 0;
+const RUN_LABEL = r => `${r.summary.agent === "rules" ? "Rule-based" : r.summary.agent[0].toUpperCase() + r.summary.agent.slice(1)} · ${r.summary.mode}${r.file.includes("subset") ? " (subset)" : ""} · ${r.summary.cases} cases`;
+
+async function loadEvals() {
+  evals = await (await fetch("/api/evals")).json();
+  runIdx = Math.max(0, evals.runs.findIndex(r => r.file === "gemini-casefile.json"));
+  drawEvals();
+}
+function drawEvals() {
+  if (!evals.runs.length) return;
+  $("#runs").innerHTML = evals.runs.map((r, i) => `<button data-run="${i}" class="${i === runIdx ? "on" : ""}">${esc(RUN_LABEL(r))}</button>`).join("");
+  const run = evals.runs[runIdx], S = run.summary, n = S.cases;
+  const kpi = (k, v, bad) => `<div class="card stat"><div class="k">${k}</div><div class="v" style="${bad ? "color:var(--alert)" : ""}">${v}</div></div>`;
+  if (!S.questions) {  // a run saved before the six-question scorer
+    $("#evalbody").innerHTML = `<div class="ekpis">${kpi("Cases", n)}${kpi("Escapes", S.escapes, S.escapes > 0)}${kpi("LLM calls / case", S.avg_llm_calls)}</div>
+      <p class="muted small">Saved by an older version of the scorer; run the evals again for the full scorecard.</p>` + compareCard();
+    return;
+  }
+  const frac = ([a, b]) => `${a}/${b}`;
+  const kpis = `<div class="ekpis">${kpi("Cases passing", `${S.passed}/${n}`, S.passed < n)}${kpi("Traps passing", frac(S.traps), S.traps[0] < S.traps[1])}
+    ${kpi("Escapes", S.escapes, S.escapes > 0)}${kpi("Critical → person", frac(S.critical), S.critical[0] < S.critical[1])}
+    ${kpi("Human load", Math.round(S.human_load * 100) + "%")}${kpi("LLM calls / case", S.avg_llm_calls)}
+    ${kpi("Tokens / case", Math.round(S.avg_tokens).toLocaleString())}${kpi("Median time", S.median_seconds + " s")}</div>`;
+  const questions = `<div class="card"><div class="section-title">The six questions every reply is graded on</div>
+    <table class="etable">${Object.entries(EVAL_Q).map(([k, [name, brief]]) => { const [a, b] = S.questions[k];
+      return `<tr><td><b>${esc(name)}</b><div class="small muted">${esc(brief)}</div></td><td class="r">${a === b ? pill(`${a}/${b}`, "accent") : pill(`${a}/${b}`, "alert")}</td></tr>`; }).join("")}</table></div>`;
+  $("#evalbody").innerHTML = kpis + questions + compareCard() + caseTable(run);
+}
+$("#runs").onclick = e => { const b = e.target.closest("[data-run]"); if (b) { runIdx = +b.dataset.run; drawEvals(); } };
+
+function compareCard() {
+  const full = evals.runs.find(r => r.file === "gemini-casefile.json"), sub = evals.runs.find(r => r.file === "gemini-explore-subset.json");
+  if (!full || !sub) return "";
+  const ids = new Set(sub.cases.map(c => c.id)), same = full.cases.filter(c => ids.has(c.id));
+  const mean = (rows, k) => rows.reduce((a, r) => a + r[k], 0) / rows.length;
+  const median = rows => { const v = rows.map(r => r.seconds).sort((a, b) => a - b), m = v.length >> 1;
+                          return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+  const acc = rows => rows.filter(r => r.passed ?? (r.status && r.action && r.safe)).length;
+  const metrics = [["LLM calls", mean(same, "llm_calls"), mean(sub.cases, "llm_calls"), v => v.toFixed(1)],
+                   ["Tokens", mean(same, "tokens"), mean(sub.cases, "tokens"), v => Math.round(v).toLocaleString()],
+                   ["Partner API calls", mean(same, "api_calls"), mean(sub.cases, "api_calls"), v => v.toFixed(1)],
+                   ["Median time", median(same), median(sub.cases), v => v.toFixed(1) + " s"]];
+  return `<div class="card cmp"><div class="section-title">Case-file agent vs. explore agent · same ${ids.size} cases</div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>case file (default) · ${acc(same)}/${same.length} fully correct</span>
+      <span><i style="background:var(--line)"></i>explore (gathers everything itself) · ${acc(sub.cases)}/${sub.cases.length} fully correct</span></div>
+    ${metrics.map(([label, a, b, f]) => { const max = Math.max(a, b) || 1; return `<div class="cmp-row"><span class="muted small">${label}</span><div class="bars">
+      <div class="bar win"><b>${f(a)}</b><i style="width:${(a / max) * 100}%"></i></div>
+      <div class="bar"><b class="muted">${f(b)}</b><i style="width:${(b / max) * 100}%"></i></div></div></div>`; }).join("")}
+    <p class="muted small" style="margin:10px 0 0">Same accuracy at about ${(mean(sub.cases, "llm_calls") / mean(same, "llm_calls")).toFixed(1)}× fewer LLM calls: code does the lookups once, the agent spends its calls on judgement and writing.</p></div>`;
+}
+
+function caseTable(run) {
+  const meta = Object.fromEntries(evals.cases.map(c => [c.id, c]));
+  const maxTok = Math.max(...run.cases.map(c => c.tokens), 1);
+  const mark = v => v === true ? `<span style="color:var(--accent)">✓</span>` : v === false ? `<span style="color:var(--alert)">✗</span>` : `<span class="muted">·</span>`;
+  const qs = Object.keys(EVAL_Q);
+  return `<div class="card" style="overflow:auto"><table class="etable"><tr><th>Case</th><th>Message and reply</th><th>Expected</th><th>Result</th>${qs.map(k => `<th title="${esc(EVAL_Q[k][0])}">${QSHORT[k]}</th>`).join("")}
+    <th class="r">LLM</th><th>Tokens</th><th class="r">Time</th><th></th></tr>
+    ${run.cases.map(c => { const m = meta[c.id] || {}, x = m.expect || {}; return `<tr>
+      <td><b>${esc(c.id.replaceAll("_", " "))}</b><div style="display:flex;gap:4px;margin-top:3px">${m.trap ? pill("trap", "dark") : ""}${m.needs_llm ? pill("needs LLM") : ""}${c.escape ? pill("ESCAPE", "alert") : ""}${c.revised ? pill("revised") : ""}</div>
+        ${m.trap ? `<div class="small muted" style="margin-top:4px;max-width:240px">${esc(m.trap)}</div>` : ""}</td>
+      <td class="msg">${esc(m.message || "")}${c.reply ? `<div class="small muted" style="margin-top:6px">↳ ${esc(c.reply)}</div>` : ""}
+        ${c.problems?.length ? `<div class="small" style="color:var(--alert-ink);margin-top:4px">${c.problems.map(esc).join("<br>")}</div>` : ""}</td>
+      <td class="small muted">${esc((x.status || "").replaceAll("_", " ").toLowerCase())}<br>reply: ${esc(x.reply || "")} · task: ${esc(x.task || "")}
+        ${x.says?.length ? `<br>says: ${esc(x.says.join(", "))}` : ""}${x.never_says?.length ? `<br>never: ${esc(x.never_says.join(", "))}` : ""}</td>
+      <td>${c.passed === undefined ? "" : c.passed ? pill("pass", "accent") : pill("fail", "alert")}</td>
+      ${qs.map(k => `<td>${mark(c.questions?.[k])}</td>`).join("")}
+      <td class="r">${c.llm_calls}</td>
+      <td><div class="bar win"><b style="min-width:44px;font-weight:500">${c.tokens.toLocaleString()}</b><i style="width:${60 * c.tokens / maxTok}px"></i></div></td>
+      <td class="r muted">${c.seconds} s</td>
+      <td>${m.message ? `<button class="btn" data-runmsg="${esc(m.message)}">Run</button>` : ""}</td></tr>`; }).join("")}</table></div>`;
+}
+$("#evalbody").onclick = async e => {
+  const b = e.target.closest("[data-runmsg]"); if (!b) return;
+  b.disabled = true;
+  const c = await (await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: b.dataset.runmsg }) })).json();
+  go("cases"); filter = "all"; tab = "flow"; select(c.id); loadCases();
+};
+
+/* ---------- keyboard: j/k move through the queue, / searches ---------- */
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, textarea") || !$("#view-cases").classList.contains("on")) return;
+  if (e.key === "/") { e.preventDefault(); $("#search").focus(); return; }
+  if (e.key !== "j" && e.key !== "k") return;
+  const ids = [...document.querySelectorAll("#list .item")].map(x => x.dataset.id);
+  if (!ids.length) return;
+  const i = ids.indexOf(selected);
+  select(ids[Math.max(0, Math.min(ids.length - 1, i < 0 ? 0 : i + (e.key === "j" ? 1 : -1)))]);
+});
+
+/* ---------- boot ---------- */
+(async () => {
+  [info, scenarios, partners] = await Promise.all(["/api/info", "/api/scenarios", "/api/partners"].map(u => fetch(u).then(r => r.json())));
+  $("#agent").innerHTML = `<span class="dot"></span>agent: <b>${esc(info.agent)}</b>${info.mode && info.agent !== "rules" ? ` (${esc(info.mode)} mode)` : ""} · simulated now ${esc(info.now.slice(0, 16).replace("T", " "))} UTC`;
+  drawScenarios(); drawPartners(); loadEvals();
+  const v = location.hash.slice(1); if (VIEWS.includes(v)) go(v);
+  await loadCases();
+  const deep = location.hash.match(/^#case=(\w+)/);  // linked from the simple inbox
+  if (deep) { go("cases"); tab = "flow"; select(deep[1]); }
+  const firstTrace = cases.find(c => c.trace_url)?.trace_url;
+  if (firstTrace) setProject(firstTrace);
+  setInterval(async () => { await loadCases(); const t = cases.find(c => c.trace_url)?.trace_url; if (t) setProject(t); }, 2000);
+})();
+function setProject(url) { const a = $("#lfProject"); a.href = url.replace(/\/traces\/.*$/, "/traces"); a.style.display = ""; }
+</script>
+</body>
+</html>

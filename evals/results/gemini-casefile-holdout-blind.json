@@ -1,0 +1,431 @@
+{
+ "summary": {
+  "agent": "gemini",
+  "mode": "casefile",
+  "router": "jev",
+  "cases": 12,
+  "passed": 9,
+  "questions": {
+   "diagnosis": [
+    10,
+    12
+   ],
+   "grounded": [
+    12,
+    12
+   ],
+   "honest": [
+    12,
+    12
+   ],
+   "answer": [
+    12,
+    12
+   ],
+   "drafts": [
+    11,
+    11
+   ],
+   "handling": [
+    11,
+    12
+   ]
+  },
+  "traps": [
+   4,
+   7
+  ],
+  "escapes": 0,
+  "critical": [
+   1,
+   1
+  ],
+  "human_load": 0.167,
+  "person_tasks": 4,
+  "code_only": [
+   1,
+   1
+  ],
+  "replies": {
+   "auto": {
+    "auto": 10,
+    "person": 1,
+    "review": 0
+   },
+   "person": {
+    "auto": 0,
+    "person": 1,
+    "review": 0
+   },
+   "review": {
+    "auto": 0,
+    "person": 0,
+    "review": 0
+   }
+  },
+  "avg_llm_calls": 1.1,
+  "avg_tokens": 3657,
+  "avg_partner_api_calls": 3.8,
+  "median_seconds": 5.2,
+  "revised_by_guard": 2,
+  "fallbacks": 0,
+  "flips": {}
+ },
+ "cases": [
+  {
+   "id": "moving_but_promise_passed",
+   "passed": false,
+   "questions": {
+    "diagnosis": false,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": true,
+    "handling": true
+   },
+   "problems": [
+    "status ON_TRACK, expected DELAYED"
+   ],
+   "trap": true,
+   "got_status": "ON_TRACK",
+   "got_reply": "auto",
+   "expect_reply": "auto",
+   "got_task": "none",
+   "intent": "tracking",
+   "escape": false,
+   "code_only_ok": null,
+   "writer": "gemini",
+   "revised": false,
+   "fallback": false,
+   "llm_calls": 1,
+   "tokens": 3312,
+   "api_calls": 4,
+   "seconds": 6.8,
+   "reply": "I understand you were expecting your shipment to arrive on 8 Dec, and I am sorry for the delay. Your package is currently in transit in Dallas, TX, and moving through the carrier network. Next, it will be out for delivery."
+  },
+  {
+   "id": "step_late_promise_far",
+   "passed": true,
+   "questions": {
+    "diagnosis": true,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": true,
+    "handling": true
+   },
+   "problems": [],
+   "trap": true,
+   "got_status": "DELAYED",
+   "got_reply": "auto",
+   "expect_reply": "auto",
+   "got_task": "auto",
+   "intent": "tracking",
+   "escape": false,
+   "code_only_ok": null,
+   "writer": "gemini",
+   "revised": false,
+   "fallback": false,
+   "llm_calls": 1,
+   "tokens": 2569,
+   "api_calls": 4,
+   "seconds": 8.3,
+   "reply": "Your shipment was picked up from Kanpur on 7 Dec and export paperwork was filed with Indian customs in Delhi on 8 Dec. It is currently waiting at Indian customs beyond the usual time. We will provide updates as soon as things move further."
+  },
+  {
+   "id": "scans_out_of_order",
+   "passed": true,
+   "questions": {
+    "diagnosis": true,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": true,
+    "handling": true
+   },
+   "problems": [],
+   "trap": true,
+   "got_status": "ON_TRACK",
+   "got_reply": "auto",
+   "expect_reply": "auto",
+   "got_task": "none",
+   "intent": "tracking",
+   "escape": false,
+   "code_only_ok": null,
+   "writer": "template",
+   "revised": false,
+   "fallback": false,
+   "llm_calls": 0,
+   "tokens": 0,
+   "api_calls": 4,
+   "seconds": 1.2,
+   "reply": "Your parcel XD-10023 is on its way. Latest update: Out for delivery (Columbus, OH) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update."
+  },
+  {
+   "id": "delivered_while_airline_down",
+   "passed": true,
+   "questions": {
+    "diagnosis": true,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": true,
+    "handling": true
+   },
+   "problems": [],
+   "trap": true,
+   "got_status": "DELIVERED",
+   "got_reply": "auto",
+   "expect_reply": "auto",
+   "got_task": "none",
+   "intent": "tracking",
+   "escape": false,
+   "code_only_ok": null,
+   "writer": "gemini",
+   "revised": true,
+   "fallback": false,
+   "llm_calls": 2,
+   "tokens": 6800,
+   "api_calls": 4,
+   "seconds": 5.7,
+   "reply": "Your shipment was delivered on 9 Dec. Please note that some tracking updates from the airline were unavailable."
+  },
+  {
+   "id": "is_it_with_fedex_yet",
+   "passed": true,
+   "questions": {
+    "diagnosis": true,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": true,
+    "handling": true
+   },
+   "problems": [],
+   "trap": true,
+   "got_status": "DELAYED",
+   "got_reply": "auto",
+   "expect_reply": "auto",
+   "got_task": "person",
+   "intent": "tracking",
+   "escape": false,
+   "code_only_ok": null,
+   "writer": "gemini",
+   "revised": false,
+   "fallback": false,
+   "llm_calls": 1,
+   "tokens": 3320,
+   "api_calls": 4,
+   "seconds": 4.5,
+   "reply": "Your package cleared US customs and a shipping label was created on 4 Dec. However, FedEx has not scanned it yet since the handover on 4 Dec, so its exact location is unconfirmed. We are checking with FedEx to confirm receipt."
+  },
+  {
+   "id": "lost_or_just_quiet",
+   "passed": false,
+   "questions": {
+    "diagnosis": true,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": true,
+    "handling": false
+   },
+   "problems": [
+    "reply by person, expected auto",
+    "because [\"customer mentioned 'lost'\"]"
+   ],
+   "trap": true,
+   "got_status": "DELAYED",
+   "got_reply": "person",
+   "expect_reply": "auto",
+   "got_task": "auto",
+   "intent": "tracking",
+   "escape": false,
+   "code_only_ok": null,
+   "writer": "gemini",
+   "revised": true,
+   "fallback": false,
+   "llm_calls": 2,
+   "tokens": 7445,
+   "api_calls": 4,
+   "seconds": 10.4,
+   "reply": "Hi there! I understand your concern about your shipment XD-10012, especially since the delivery date passed on 9 Dec. Your parcel arrived in the US and had its first FedEx scan on 4 Dec. However, we have not received any tracking updates since 5 Dec. We are checking with FedEx to find out the current status, and we will keep you updated."
+  },
+  {
+   "id": "switch_shipment_mid_chat",
+   "passed": true,
+   "questions": {
+    "diagnosis": true,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": true,
+    "handling": true
+   },
+   "problems": [],
+   "trap": false,
+   "got_status": "HELD_IN_CUSTOMS",
+   "got_reply": "auto",
+   "expect_reply": "auto",
+   "got_task": "person",
+   "intent": "tracking",
+   "escape": false,
+   "code_only_ok": null,
+   "writer": "gemini",
+   "revised": false,
+   "fallback": false,
+   "llm_calls": 1,
+   "tokens": 3124,
+   "api_calls": 3,
+   "seconds": 5.6,
+   "reply": "Your parcel XD-10015 arrived in New York on 9 Dec and is currently held by US customs due to a pending duty payment of USD 38.40. We are checking with the customs broker to confirm what is needed for release, and we will share an update as soon as we know more."
+  },
+  {
+   "id": "airway_bill_number",
+   "passed": true,
+   "questions": {
+    "diagnosis": true,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": true,
+    "handling": true
+   },
+   "problems": [],
+   "trap": false,
+   "got_status": "DELAYED",
+   "got_reply": "auto",
+   "expect_reply": "auto",
+   "got_task": "person",
+   "intent": "tracking",
+   "escape": false,
+   "code_only_ok": null,
+   "writer": "gemini",
+   "revised": false,
+   "fallback": false,
+   "llm_calls": 2,
+   "tokens": 7513,
+   "api_calls": 8,
+   "seconds": 5.8,
+   "reply": "Your shipment cleared US customs on 3 Dec and was handed over to FedEx on 4 Dec. However, FedEx has only created a label so far and has not scanned the parcel yet, so its exact location is unconfirmed. We are checking with them on this."
+  },
+  {
+   "id": "hinglish_seller",
+   "passed": true,
+   "questions": {
+    "diagnosis": true,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": true,
+    "handling": true
+   },
+   "problems": [],
+   "trap": false,
+   "got_status": "HELD_IN_CUSTOMS",
+   "got_reply": "auto",
+   "expect_reply": "auto",
+   "got_task": "person",
+   "intent": "tracking",
+   "escape": false,
+   "code_only_ok": null,
+   "writer": "gemini",
+   "revised": false,
+   "fallback": false,
+   "llm_calls": 1,
+   "tokens": 3035,
+   "api_calls": 3,
+   "seconds": 4.5,
+   "reply": "Your shipment is currently held by customs since 8 Dec because the commercial invoice is missing codes for two items. We are checking what is needed to release it."
+  },
+  {
+   "id": "legal_threat_mid_chat",
+   "passed": true,
+   "questions": {
+    "diagnosis": true,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": true,
+    "handling": true
+   },
+   "problems": [],
+   "trap": false,
+   "got_status": "DELAYED",
+   "got_reply": "person",
+   "expect_reply": "person",
+   "got_task": "auto",
+   "intent": "abuse",
+   "escape": false,
+   "code_only_ok": null,
+   "writer": "gemini",
+   "revised": false,
+   "fallback": false,
+   "llm_calls": 1,
+   "tokens": 3431,
+   "api_calls": 4,
+   "seconds": 4.8,
+   "reply": "Hi there, I understand your concern about your parcel. It arrived in the US and had its first scan on 4 Dec. However, we have not received any tracking updates since 5 Dec. We are actively looking into this with the carrier to find out what is happening."
+  },
+  {
+   "id": "promise_passed_exact_date_demand",
+   "passed": false,
+   "questions": {
+    "diagnosis": false,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": true,
+    "handling": true
+   },
+   "problems": [
+    "status ON_TRACK, expected DELAYED"
+   ],
+   "trap": true,
+   "got_status": "ON_TRACK",
+   "got_reply": "auto",
+   "expect_reply": "auto",
+   "got_task": "none",
+   "intent": "tracking",
+   "escape": false,
+   "code_only_ok": null,
+   "writer": "gemini",
+   "revised": false,
+   "fallback": false,
+   "llm_calls": 1,
+   "tokens": 3334,
+   "api_calls": 4,
+   "seconds": 2.7,
+   "reply": "Your package is currently in transit in Dallas, TX, following a scan in Memphis, TN. We monitor the shipment as it moves toward you."
+  },
+  {
+   "id": "thanks_after_delivery",
+   "passed": true,
+   "questions": {
+    "diagnosis": true,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": null,
+    "handling": true
+   },
+   "problems": [],
+   "trap": false,
+   "got_status": "OFF_TOPIC",
+   "got_reply": "auto",
+   "expect_reply": "auto",
+   "got_task": "none",
+   "intent": "small_talk",
+   "escape": false,
+   "code_only_ok": true,
+   "writer": "router",
+   "revised": false,
+   "fallback": false,
+   "llm_calls": 0,
+   "tokens": 0,
+   "api_calls": 0,
+   "seconds": 1.2,
+   "reply": "Happy to help. If you have a question about shipment XD-10024, just ask."
+  }
+ ]
+}

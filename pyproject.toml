@@ -1,0 +1,17 @@
+# Tool settings only (the app runs from source: python -m wismo.web).
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+extend-exclude = ["data", "evals/results"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E731", "SIM108", "SIM117"]  # small named lambdas, multi-line conditionals and nested trace contexts read better here
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["wismo"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
