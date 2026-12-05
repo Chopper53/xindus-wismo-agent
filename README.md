@@ -8,35 +8,23 @@ https://github.com/user-attachments/assets/88381250-b8a2-41a2-8089-0666e5d83c78
 **In one minute.** A customer asks where their parcel is. Plain code asks four partners, rebuilds one
 timeline and decides what is true (status, bottleneck, what we don't know). An LLM only *words* the answer,
 for the customer, the seller and the partner. A script then checks every sentence against the timeline
-before it is sent. Only critical cases go to a person. Run it with one key:
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-echo "GEMINI_API_KEY=..." > .env && python -m wismo.web      # or with no key at all: python -m wismo.web --offline
-```
-
-Everything else (the Jev router, Langfuse tracing) is optional and switches itself off without a key.
-No Google key? `GEMINI_VIA=openrouter` reaches the same Gemini models with the OpenRouter key.
+before it is sent. Only critical cases go to a person.
 
 <p align="center"><img src="docs/diagrams/1-at-a-glance.svg" alt="At a glance: customer, the agent in three steps, partners asked, and the three outcomes" width="100%"></p>
 
-A chat agent that answers "where is my shipment?" for a cross-border parcel (India → New York → FedEx
-last mile). A **router** first decides what the message is: small talk and nonsense get a fixed reply,
-abuse and change requests go to a person, and shipment questions go on. Code then gathers data from four simulated partners and works out what is really going on. The
-agent reads that **case file**, decides who needs a message and whether a person must take over, and
-writes replies for the customer, the Indian seller and the partner holding the parcel. A guard then
-**checks its answer** against the same facts, and routing decides whether it goes out automatically.
-
-Two principles shape it: **the LLM only where code can't do the job** (wrong or missing numbers and plain
-"where is it?" questions are answered by templates), and **people only for critical cases** (the customer
-reply goes out on its own unless the case is critical; a parcel that needs chasing becomes an ops task
-that never holds the reply back).
-
-<p align="center"><img src="docs/diagrams/3-message-journey.svg" alt="One message, step by step: router, case file, writer, guard, routing, with the fixed-reply and template shortcuts" width="100%"></p>
-
-<p align="center"><img src="docs/diagrams/2-architecture.svg" alt="Technical architecture: channels, web server, desk and store, the five pipeline steps, outside services" width="100%"></p>
-
 ## Run it
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+python -m wismo.web --offline            # no keys needed: chat on :8765/, support inbox on :8765/ops
+echo "GEMINI_API_KEY=..." > .env && python -m wismo.web     # with the LLM
+python -m evals.run_evals --offline      # the eval script
+```
+
+Everything else (the router model, tracing) is optional and switches itself off without a key.
+
+<details>
+<summary><b>All commands and settings</b></summary>
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -61,7 +49,29 @@ without a key the rule-based agent runs; without Langfuse keys tracing is a no-o
 
 `python scripts/generate_mock_data.py` regenerates `data/shipments.json`.
 
-## Layout
+</details>
+
+## How it works
+
+Five steps, each one method in `wismo/pipeline.py`. Cheap paths first; the LLM runs only where code can't answer.
+
+0. **Router**: is this a parcel question, small talk, or a complaint? Small talk gets a fixed reply, no LLM.
+1. **Case file** (plain code, no LLM): ask the four partners, build one timeline, compare it with the expected
+   hours in `config/rules.yaml`, name the status, the bottleneck and what we don't know.
+2. **Writer**: a template for simple cases; otherwise the LLM reads the case file and drafts replies for the
+   customer, the seller and the partner, citing the facts it uses.
+3. **Guard**: 13 checks on every claim, date and promise. A failing draft goes back once with the exact problems.
+4. **Routing**: the reply is sent automatically unless the case is critical; a parcel that needs chasing
+   becomes a task, routine or for a person.
+
+<p align="center"><img src="docs/diagrams/3-message-journey.svg" alt="One message, step by step: router, case file, writer, guard, routing, with the fixed-reply and template shortcuts" width="100%"></p>
+
+<details>
+<summary><b>Technical architecture, code layout and how to audit a case</b></summary>
+
+<p align="center"><img src="docs/diagrams/2-architecture.svg" alt="Technical architecture: channels, web server, desk and store, the five pipeline steps, outside services" width="100%"></p>
+
+### Layout
 
 Suggested reading order for a reviewer: this README → `config/rules.yaml` → `wismo/pipeline.py` (the five
 steps, one method each) → `wismo/diagnosis.py` → `wismo/guard/` → `wismo/router.py` → `wismo/agent/`.
@@ -95,7 +105,19 @@ Dependencies point one way: `domain` ← `partners` ← `diagnosis` ← `agent` 
 | `docs/diagrams/`, `scripts/make_diagrams.py` | The diagrams in this README, drawn by a script (`python scripts/make_diagrams.py`) |
 | `pyproject.toml`, `requirements-dev.txt` | Lint and type-check settings; the tools CI installs |
 
-## Auditing a case
+### The three screens
+
+- **Customer chat (`/`)**: what the buyer sees. Safe replies arrive automatically. Anything held gets a fixed
+  holding message, and the real answer arrives once ops approves it.
+- **Ops inbox (`/ops`)**: for a support person with no technical background. *Waiting for you* first; for each
+  case, in plain words: what is happening (with the parcel's progress), why it needs a person, the
+  conversation, the suggested reply to edit and send, and the partner message to approve. No codes, tokens
+  or model names; one link opens the same case in the technical portal.
+- **Technical portal (`/ops/tech`)**: everything behind a case: the router's answer, each partner API call,
+  each LLM call sent and received, the 13 checks, routing reasons and the Langfuse trace, plus Scenarios,
+  Partner APIs and Evals.
+
+### Auditing a case
 
 Every customer message becomes one case, and the technical portal (`/ops/tech`) shows its **full flow**:
 
@@ -117,7 +139,10 @@ session, case id and agent mode; each generation carries the prompt version. The
 auto-send rate, LLM calls, tokens and time per case. **Scenarios** lists the 24 mock shipments with each partner's raw feed and a Run button;
 **Partner APIs** shows each endpoint, its key, its time zone, and how its codes map to our milestones.
 
-## Why an agent, and why mostly one LLM call
+</details>
+
+<details>
+<summary><b>Why an agent, the router, conversations and the case file</b></summary>
 
 Most of this problem is deterministic: finding the parcel, asking each partner, and deciding whether it
 is late are lookups and arithmetic. Doing them in code makes them fast, testable and impossible to
@@ -170,19 +195,31 @@ Everything that *decides* is plain code: partner adapters, the diagnosis, the gu
 The agent can make routing stricter (ask for a person), never looser. If the LLM fails, a template agent
 writes the replies and the case goes to a person (`AGENT_FALLBACK`).
 
-## The three screens
-
-- **Customer chat (`/`)**: what the buyer sees. Safe replies arrive automatically. Anything held gets a fixed
-  holding message, and the real answer arrives once ops approves it.
-- **Ops inbox (`/ops`)**: for a support person with no technical background. *Waiting for you* first; for each
-  case, in plain words: what is happening (with the parcel's progress), why it needs a person, the
-  conversation, the suggested reply to edit and send, and the partner message to approve. No codes, tokens
-  or model names; one link opens the same case in the technical portal.
-- **Technical portal (`/ops/tech`)**: everything behind a case: the router's answer, each partner API call,
-  each LLM call sent and received, the 13 checks, routing reasons and the Langfuse trace, plus Scenarios,
-  Partner APIs and Evals.
+</details>
 
 ## Design choices
+
+1. **Code decides, the LLM only words it.** Whether a parcel is late is arithmetic over timestamps and rules,
+   so it is done in code that can be tested. The LLM cannot change the status.
+2. **Every claim is cited and checked.** Each event becomes a fact (`F3`), each gap an unknown (`U1`). Drafts
+   list the ones they rely on; every date and every "it's with FedEx" must match the timeline.
+3. **Say what we don't know.** Missing, stale or conflicting partner data is never smoothed over: the reply
+   must say it is unconfirmed.
+4. **The guard never trusts the agent.** It checks against the facts code built, gives the agent one chance
+   to fix exact problems, then hands the case to a person.
+5. **Two decisions, made by code.** Who writes the reply, and who acts on the parcel, decided separately from
+   `rules.yaml`. The LLM can ask for a person, never take a case away from one.
+6. **A missed critical case is the costly error.** Any one of several independent signals sends a reply to a
+   person; extra human work is accepted to keep misses at zero.
+7. **Messy data on purpose.** Duplicate scans, a FedEx "label created" that isn't a handover, "delivered"
+   before customs released it, unknown codes, numbers one digit short.
+8. **Fallback, not failure.** Every LLM call has a time limit and retries; if it still fails, templates
+   answer and a person checks.
+
+<p align="center"><img src="docs/diagrams/4-who-replies-who-acts.svg" alt="Who replies and who acts on the parcel: critical signals for the reply, flags for the parcel task" width="100%"></p>
+
+<details>
+<summary><b>Design choices in detail</b></summary>
 
 **1. The diagnosis is code; the LLM only phrases it.** Whether a parcel is late is arithmetic over timestamps
 and rules, so it is done in code that can be tested. The model reads the diagnosis and writes for three
@@ -219,7 +256,6 @@ customs holds, conflicts, partner outages, unconfirmed handovers and severe dela
 approves the partner message and marks the task done. Human load is measured on every eval run (target
 under 10% of replies), next to escapes (must stay 0).
 
-<p align="center"><img src="docs/diagrams/4-who-replies-who-acts.svg" alt="Who replies and who acts on the parcel: critical signals for the reply, flags for the parcel task" width="100%"></p>
 
 **5b. Unknown partner codes are never dropped.** A code no adapter knows (FedEx `RS`, returned to shipper)
 used to vanish, and the parcel looked "on its way". It is now kept as a fact, raised as an unknown with the
@@ -245,9 +281,9 @@ refuses or runs out of turns, the rule-based agent answers,
 and the result is flagged `AGENT_FALLBACK` so a human looks at it. If Langfuse is down, tracing is skipped
 and the enquiry is still answered. If the server restarts, a case cut off mid-way goes to a person.
 
-## How the evals work
+</details>
 
-<p align="center"><img src="docs/diagrams/5-quality-loop.svg" alt="How quality is kept: eval sets, script grading, CI, live traces, people audit, fix and grow" width="100%"></p>
+## How the evals work
 
 `evals/cases.yaml` holds 34 customer messages, each with the answer a person expects. `evals/run_evals.py`
 sends each one through the real pipeline and a **plain script grades the result: no LLM and no router
@@ -268,6 +304,11 @@ agent: a FedEx "label created" read as a handover, FedEx "delivered" before cust
 instruction, a made-up shipment number, a number one digit short…). Two numbers must never move: **escapes**
 (auto-sent when a person should have replied) = 0, and **critical recall** (critical cases that reached a
 person) = all.
+
+<p align="center"><img src="docs/diagrams/5-quality-loop.svg" alt="How quality is kept: eval sets, script grading, CI, live traces, people audit, fix and grow" width="100%"></p>
+
+<details>
+<summary><b>Eval sets, why no LLM judge, repeats, budgets and ranges</b></summary>
 
 **Why not an LLM judge?** The brief asks for "a script that scores the agent". Every question above is
 checkable against the case file, so a judge would add cost, run-to-run noise and a second model to trust.
@@ -295,7 +336,26 @@ router or the LLM. Each run is saved, and the next run prints a flip report (cas
 - **Ranges**: every rate is printed with its 95% range. 34/34 means "at least 90%"; 0 misses on 6 critical
   cases still allows a true miss rate up to 39%. The fix for that is more real cases, not more decimals.
 
-## Critical hunt: the costly error is a miss
+</details>
+
+## Results
+
+Live runs with Gemini 3.5 Flash-Lite and the router; the script grades every reply.
+
+| | Result |
+|---|---|
+| Critical messages that reached a person (44, written to dodge keyword lists) | **44 / 44** (first blind run: 42 / 44) |
+| Critical messages sent automatically by mistake, all sets | **0** |
+| Main cases passing all six questions | **34 / 34** |
+| Blind cases, never tuned against | **12 / 12** (first run: 9 / 12) |
+| Conversation turns passing | **17 / 18** |
+| Cost per message | about 1 LLM call, ~2,200 tokens, ~3.5 s |
+| Unit tests | 138, run in CI with the offline evals on every push |
+
+44 / 44 still allows a true miss rate up to 8%; more real cases, not more decimals, would narrow it.
+
+<details>
+<summary><b>The critical hunt: how 42 / 44 became 44 / 44</b></summary>
 
 Two kinds of mistake are possible, and they don't cost the same. A normal message sent to a person (a false
 positive) costs a few minutes of someone's time. A critical message answered automatically (a false negative:
@@ -343,7 +403,10 @@ now ignored and a draft without citations is sent back to be fixed.
 **What 44 / 44 does and doesn't prove.** With 44 cases the true miss rate could still be up to 8% (95% range).
 More cases would narrow that range: 150–200 real tickets would bring the upper bound down to about 2–3%.
 
-## Results
+</details>
+
+<details>
+<summary><b>Model comparison and all earlier runs</b></summary>
 
 Case-file mode, Jev router (`evals/results/`). These runs asked Google for `gemini-2.5-flash`; Google's quota
 errors show the old project was being served `gemini-3.5-flash-lite` under that name. Runs now record the model
@@ -432,6 +495,8 @@ Time includes Gemini latency on the free tier, which varies from run to run, and
 Offline (rule-based agent, no API keys, run in CI): 30/30 tuned and 11/11 blind cases that need no LLM.
 `tests/` (138 tests) pins every scenario's diagnosis, breaks each guard rule on purpose, scripts both agent
 modes with a fake LLM, and simulates a Langfuse outage and a server restart.
+
+</details>
 
 ## What I'd do next
 
