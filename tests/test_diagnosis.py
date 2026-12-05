@@ -121,3 +121,12 @@ def test_an_old_unrecognised_code_is_flagged_but_does_not_change_the_status():
 ])
 def test_late_parcel_and_late_data_are_told_apart(shipment_id, trust):
     assert run(shipment_id).data_trust == trust
+
+
+def test_bare_numbers_are_named_in_the_reply_never_resolved():
+    from wismo.pipeline import Pipeline
+    pipe = Pipeline(offline=True)
+    five = pipe.handle("my number is 10011").verdict.drafts["consumer"].text
+    assert "Did you mean XD-10011?" in five
+    short = pipe.handle("so my xindus number is 5033")
+    assert short.truth.status.value == "NO_REFERENCE" and "5033" in short.verdict.drafts["consumer"].text

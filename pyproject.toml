@@ -3,7 +3,7 @@
 [tool.ruff]
 line-length = 130
 target-version = "py312"
-extend-exclude = ["data", "evals/results"]
+extend-exclude = ["data", "evals/results", "demo_video"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]

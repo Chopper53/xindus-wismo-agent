@@ -15,3 +15,8 @@ jobs:
       - run: pytest -q
       - run: python -m evals.run_evals --offline
       - run: python -m evals.run_evals --offline --set holdout
+      - run: python -m evals.run_evals --offline --set conversations
+      - run: python -m evals.run_evals --offline --set variants
+      # Critical hunt offline: keyword stand-ins catch fewer critical messages than Jev + Gemini (see README),
+      # so escapes are reported, not gated; any critical case that used to reach a person and no longer does fails.
+      - run: python -m evals.run_evals --offline --set critical --allow-escapes

@@ -69,6 +69,7 @@ python -m wismo --offline ask "where is 771211345677?" # one enquiry with eviden
 python -m wismo --offline chat                         # interactive
 python -m evals.run_evals --offline                    # eval suite, rule-based agent
 python -m evals.run_evals --pace 3                     # eval suite, LLM agent (with cost and latency)
+python -m evals.run_evals --set conversations          # also: holdout | variants · --repeat 3 for consistency
 pytest -q                                              # unit tests
 docker build -t xindus-wismo . && docker run -p 8765:8765 --env-file .env xindus-wismo
 ```
@@ -97,7 +98,7 @@ Dependencies point one way: `domain` ← `partners` ← `diagnosis` ← `agent` 
 | `wismo/diagnosis.py` | **Plain code, no LLM.** One timeline, actual vs expected, bottleneck, stale data, citable facts/unknowns |
 | `wismo/agent/prompts.py` | System prompt per mode, versioned (`PROMPT_VERSION` is sent to Langfuse) |
 | `wismo/agent/tools.py` | The agent's read-only tools and their strict JSON schemas, per mode |
-| `wismo/agent/gemini_agent.py` | Gemini tool-use loop (ends when the guard accepts `submit_verdict`), retries on overload |
+| `wismo/agent/gemini_agent.py` | Gemini tool-use loop (ends when the guard accepts `submit_verdict`); every call has a timeout, retries and a deadline |
 | `wismo/agent/llm_agent.py` | Same loop on Claude |
 | `wismo/agent/rule_agent.py` | Same contract, fixed templates: the no-LLM writer, offline mode and fallback |
 | `wismo/guard/checks.py` | Sanity checks on the verdict |
@@ -109,7 +110,7 @@ Dependencies point one way: `domain` ← `partners` ← `diagnosis` ← `agent` 
 | `wismo/web.py` + `static/` | HTTP only: customer chat (`/`), ops inbox (`/ops`), technical portal (`/ops/tech`); `/api/health` |
 | `wismo/inbox.py` | Turns a case into plain words for the ops inbox: what is happening, why it needs a person |
 | `wismo/store.py` | Cases and chats in SQLite, so a restart keeps the history |
-| `evals/` | 34 cases (traps, fault injection, chat history), scoring, confusion matrix, flip report, saved results |
+| `evals/` | 34 main + 12 blind cases, 7 blind conversations, 103 code-made rewordings; scoring, budgets, 95% ranges, flip report, saved results |
 | `tests/` | Pins every scenario's diagnosis; breaks each guard rule on purpose; both agent modes; outages; restarts |
 | `Dockerfile`, `.github/workflows/ci.yml` | One-command demo image; ruff + mypy + tests + offline evals (with flip report) on every push |
 | `pyproject.toml`, `requirements-dev.txt` | Lint and type-check settings; the tools CI installs |
@@ -255,7 +256,10 @@ sometimes the air waybill. Any of them resolves to the shipment, and each partne
 - A stale feed is different from "no movement".
 - "XD-1006" is incomplete: say so, never guess the closest real number.
 
-**8. Fallback, not failure.** If the LLM errors, refuses or runs out of turns, the rule-based agent answers,
+**8. Fallback, not failure.** Every Gemini call is bounded: 75 s per attempt, up to 3 retries with a short
+back-off on a timeout, a dropped connection or an overload answer, and 5.5 minutes in all. A silent Gemini
+server once hung an eval run for 50 minutes; now it cannot hang a customer's case. If the LLM still errors,
+refuses or runs out of turns, the rule-based agent answers,
 and the result is flagged `AGENT_FALLBACK` so a human looks at it. If Langfuse is down, tracing is skipped
 and the enquiry is still answered. If the server restarts, a case cut off mid-way goes to a person.
 
@@ -287,8 +291,74 @@ An LLM judge would only earn its place for tone and empathy, and then as a separ
 a release. `tests/test_evals.py` proves the grader itself fails bad replies (an invented date, a promise,
 a missing key fact, wrong handling).
 
-`--set holdout` runs the 12 blind cases instead. `--offline` runs the cases the rule agent can answer (no API keys, used in CI); `needs_llm` cases
-need the router or the LLM. Each run is saved, and the next run prints a flip report (cases fixed / broken).
+`--offline` runs the cases the rule agent can answer (no API keys, used in CI); `needs_llm` cases need the
+router or the LLM. Each run is saved, and the next run prints a flip report (cases fixed / broken).
+
+**Four sets, each answering a different doubt:**
+
+| Set | What it is | The doubt it answers |
+|---|---|---|
+| `main` (34) | hand-written cases, tuned over four runs | does it handle every scenario we know? |
+| `holdout` (12) | written before any run, never tuned | did we just tune it to our own tests? |
+| `conversations` (7 chats, 18 turns) | multi-turn chats, written blind; chat state carried turn to turn exactly as the live desk does | does it keep context: follow-ups, switching parcels, a 3rd ask, a rule planted mid-chat? |
+| `variants` (103 offline, 111 live) | every main case re-worded 4 ways by code: lower case, a greeting, a sign-off, "xd 10015" for "XD-10015" | did a case pass only because of how we happened to write it? |
+
+**Three more guards on the score itself:**
+- **Repeat** (`--repeat 3`): LLM replies vary, so a case passes only if it passes every run; mixed results
+  are listed as FLAKY.
+- **Budget** (`evals/budget.yaml`): average LLM calls, tokens, the largest single message and median time are
+  pass/fail for LLM runs, not just printed. A prompt change that doubles cost fails the run.
+- **Ranges**: every rate is printed with its 95% range. 34/34 means "at least 90%"; 0 misses on 6 critical
+  cases still allows a true miss rate up to 39%. The fix for that is more real cases, not more decimals.
+
+## Critical hunt: the costly error is a miss
+
+Two kinds of mistake are possible, and they don't cost the same. A normal message sent to a person (a false
+positive) costs a few minutes of someone's time. A critical message answered automatically (a false negative:
+a refund, damage, a missing item, a threat, a change request treated as routine) costs a customer. So the
+system is built to lean one way, and `evals/critical.yaml` hunts for misses on purpose.
+
+**The set.** 44 critical messages in 11 categories, almost all written to dodge the sensitive-word list:
+synonyms ("in pieces", "soaking wet"), Hinglish ("toot gaya", "mila hi nahi", "paise wapas"), typos ("arived
+damagd"), sarcasm ("amazing service... truly world class"), a complaint buried after a tracking question, and
+the critical part arriving late in a chat. Plus 12 near-miss controls: normal questions that only look risky
+("How do refunds usually work?", "Is it lost?"). It was **locked** before its first run (5 Dec 2026); the
+first run is kept as the honest number (`*-critical-*-blind.json`) and never tuned against.
+
+**Each layer alone, then together** (`--router keywords` switches Jev off; offline switches Gemini off):
+
+| | Keywords only | Jev router only | Gemini only | **Full system** |
+|---|---|---|---|---|
+| Critical messages that reached a person, first blind run | 0 / 44 | 35 / 44 | 39 / 44 | **42 / 44** |
+| Controls sent to a person (false positives) | 0 / 12 | 2 / 12 | 1 / 12 | 2 / 12 |
+
+No layer is enough alone, which is why escalation is an OR of independent signals: any one can hand a case to
+a person, none can take it back. The two full-system misses were sarcasm, and damage to an *earlier* order
+mentioned after a question about the current one.
+
+**What changed after the first run** (general rules, not edits for those two messages):
+- **A problem detector in the router.** Jev answers one more yes/no question: does the customer report a
+  problem beyond slowness (damage, missing, not received, money, privacy, safety) or sound angry or sarcastic,
+  about any order, including an earlier one? Asking whether something went wrong ("is it lost?") is not a
+  report; slowness alone is not a problem.
+- **Sticky cases.** Once a chat has a case with a person, a later "any update?" in that chat goes to the same
+  person instead of being answered as if nothing happened.
+- **Word forms and phrases.** Sensitive words match their forms ("damaged", "refunded"), and a phrase list adds
+  synonyms and common Hinglish. Written from general knowledge after seeing the set, so disclosed as such.
+- **The writer's rule** now names anger, sarcasm and problems with earlier orders as reasons to hand over.
+
+**After the fixes, live:** **44 / 44** critical messages reached a person (all 11 categories complete),
+controls sent to a person still **2 / 12** ("how do refunds work?" and "will I pay duty?": both extra work, not
+risk). The cost showed up on the other sets as human load: on the 34 main cases 18% → 24% of replies now go to a
+person, and one main case was relabelled: "FedEx says delivered but I have nothing!" was expected to be
+auto-sent, but a delivered-not-received claim is exactly what the critical set calls a person's job, so the
+stricter label won (noted in `cases.yaml`). In that same live run the main set scored 33 / 34 with 0 escapes: the one
+miss was Gemini sending a misspelt field (`cited_cited_ids`) that crashed into the fallback; unknown fields are
+now ignored and a draft without citations is sent back to be fixed.
+
+**What 44 / 44 does and doesn't prove.** With 44 cases the true miss rate could still be up to 8% (95% range).
+The honest next step is more cases, not more decimals: grow to 150–200 from real Xindus tickets, keep a
+development set to fix against and a locked set to report, and add every production miss as a new case.
 
 ## Results
 
@@ -302,6 +372,20 @@ Gemini 2.5 Flash, case-file mode, Jev router (`evals/results/`).
 | **Critical recall** (critical cases that reached a person) | 6 / 6 | 1 / 1 | 1 / 1 |
 | Replies held for a person | 18% | 17% | 8% |
 | LLM calls · tokens per message | 0.6 · 2,055 | 1.1 · 3,657 | 1.2 · 3,977 |
+
+**Stress sets, live (Gemini + Jev), first and only run:**
+
+| | 7 blind conversations (18 turns) | 111 reworded variants |
+|---|---|---|
+| Passing | **6 / 7** chats (17 / 18 turns) | **110 / 111** |
+| **Escapes** | **0** | **0** |
+| Critical cases that reached a person | 3 / 3 | 22 / 22 |
+| LLM calls · tokens per message | 0.9 · 3,024 | 0.7 · 2,299 |
+
+Both misses fail safe (a person sees the case, nothing wrong is sent). In a chat, "what do I need to pay to
+release it?" went to a person because the router reads any duty question as a change request: extra human
+load, not risk. In one rewording, Gemini put a date in the seller note that no event supports; the guard
+caught it and held the case. Neither is tuned away: they stay as found.
 
 **The blind first run is the honest number.** `evals/holdout.yaml` was written before any run on it, with
 the scorer frozen (`gemini-casefile-holdout-blind.json` keeps that run). It found:
@@ -335,19 +419,22 @@ human load 58% → 18%, LLM calls per case 1.2 → 0.7, tokens per case ~3,500 �
 
 Time includes Gemini latency on the free tier, which varies from run to run, and the Langfuse flush.
 Offline (rule-based agent, no API keys, run in CI): 30/30 tuned and 11/11 blind cases that need no LLM.
-`tests/` (117 tests) pins every scenario's diagnosis, breaks each guard rule on purpose, scripts both agent
+`tests/` (138 tests) pins every scenario's diagnosis, breaks each guard rule on purpose, scripts both agent
 modes with a fake LLM, and simulates a Langfuse outage and a server restart.
 
 ## Scorecard (self-review)
 
+Self-scored, so read it next to the independent review in `docs/external_review.md`: ChatGPT scored an
+earlier version 7.4 / 10 (judgement 8.5, safety 7, simplicity 6) before the fixes listed there.
+
 | Area | Score | Why |
 |---|---|---|
 | Diagnosis (plain code, F/U evidence) | 9 | Deterministic, time-zone aware, every scenario pinned by a test; unknown partner codes are kept and flagged |
-| LLM use | 8.5 | The LLM only where code can't answer (0.7 calls per case). Without Jev, every message takes the careful LLM path |
-| Guard and routing | 9 | 12 checks against independent ground truth; reply and parcel decided separately; the agent can only make routing stricter |
-| Evals | 8 | 34 cases, 12 traps, fault injection; six questions graded by a script; critical recall, human load, flip report; 3 live runs. Still hand-written, no hold-out set |
+| LLM use | 8.5 | The LLM only where code can't answer (0.6 calls per message on the main set, 1.2 on the blind set). Without Jev, every message takes the careful LLM path |
+| Guard and routing | 9 | 13 checks in 4 plain questions, against independent ground truth (claims checked against the timeline); reply and parcel decided separately; the agent can only make routing stricter |
+| Evals | 8.5 | 34 tuned + 12 blind cases, 7 blind multi-turn chats, every case re-worded by code; six questions graded by a script; repeats, cost budgets, 95% ranges, flip report. Still all synthetic: no real Xindus tickets yet |
 | Observability | 9 | One Langfuse trace per case with every call's input and output, prompt version and scores; full flow in the ops console |
-| Robustness | 9 | Typed router; template fallback; partner timeouts, unknown codes, Langfuse outages and restarts handled; partner APIs are simulated |
+| Robustness | 9 | Typed router; template fallback; bounded Gemini calls (timeout, retries, deadline); partner timeouts, unknown codes, Langfuse outages and restarts handled; partner APIs are simulated |
 | Ops experience | 9 | Plain-language inbox with reply and parcel-task cards; a full technical portal; one click between them |
 | Code organisation | 8.5 | Five-step pipeline, one method each; desk / JSON / HTTP split; typed tasks and states; ruff + mypy clean in CI. `ops.html` is still one large file |
 

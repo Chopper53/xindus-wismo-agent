@@ -12,11 +12,12 @@ from wismo.pipeline import Pipeline
 from wismo.router import Intent, JevRouter, KeywordRouter, Route, decide_path, route
 
 
-def jev_reply(intent="tracking", confidence=1.0, about_parcel=0.9, asks_more=0.1):
+def jev_reply(intent="tracking", confidence=1.0, about_parcel=0.9, asks_more=0.1, problem=0.05):
     return {"model": "typesafe/jev-1.14", "answers": {
         "intent": {"type": "choice", "choice": intent, "confidence": confidence, "probabilities": {intent: confidence}},
         "about_parcel": {"type": "noul", "noul": about_parcel},
-        "asks_more": {"type": "noul", "noul": asks_more}}, "usage": {"cost": 0.00002}}
+        "asks_more": {"type": "noul", "noul": asks_more},
+        "problem": {"type": "noul", "noul": problem}}, "usage": {"cost": 0.00002}}
 
 
 @pytest.fixture
@@ -190,3 +191,8 @@ def test_keyword_rules_read_polite_closings_as_small_talk():
     for text in ["got it, thank you!", "thanks a lot, got it!", "ok cool bye", "Thank you very much"]:
         assert KeywordRouter().classify(text, []).intent == "small_talk", text
     assert KeywordRouter().classify("thanks, but where is it?", []).intent == "tracking"
+
+
+def test_a_bare_number_is_tracking_not_gibberish():
+    from wismo.router import KeywordRouter
+    assert KeywordRouter().classify("10011", []).intent.value == "tracking"

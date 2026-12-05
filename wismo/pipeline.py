@@ -111,17 +111,19 @@ class Pipeline:
     def handle(self, message: str, session_id: str | None = None, tags: Sequence[str] = (),
                earlier_reference: str | None = None, metadata: dict | None = None,
                history: Sequence[dict] = (), focus: str | None = None,
-               contacts: Mapping[str, int] | None = None) -> Result:
+               contacts: Mapping[str, int] | None = None, open_case: str = "") -> Result:
         """`earlier_reference`: shipment number from earlier in the same chat, used if this message has none.
         `history`: earlier chat turns ({"sender", "text"}), for the router and the agent to understand follow-ups.
         `focus`: when one message names several shipments, the one this run is about (one case per shipment).
-        `contacts`: earlier turns in this chat per shipment id (a 3rd ask about the same parcel goes to a person)."""
+        `contacts`: earlier turns in this chat per shipment id (a 3rd ask about the same parcel goes to a person).
+        `open_case`: why an earlier case in this chat is still with a person ("" = none); this one joins it."""
         with tracing.trace_attributes(session_id=session_id or uuid.uuid4().hex[:12],
                                       tags=[self.agent.name, *tags], trace_name="wheres-my-shipment",
                                       metadata={k: str(v) for k, v in (metadata or {}).items()}):
             with tracing.observation("handle-enquiry", input={"message": message,
                                                               "earlier_reference": earlier_reference}) as root:
-                result = self._handle(message, earlier_reference, list(history), focus, dict(contacts or {}))
+                result = self._handle(message, earlier_reference, list(history), focus, dict(contacts or {}),
+                                      open_case)
                 root.update(output={"status": result.verdict.status, "action": result.decision.action.value,
                                     "reasons": result.decision.reasons})
                 result.trace_url = tracing.trace_url()
@@ -129,7 +131,7 @@ class Pipeline:
         return result
 
     def _handle(self, message: str, earlier_reference: str | None, history: list[dict],
-                focus: str | None, contacts: dict[str, int]) -> Result:
+                focus: str | None, contacts: dict[str, int], open_case: str = "") -> Result:
         flow: list[dict] = []
         hint, reference = self._received(flow, message, earlier_reference, focus)
         route = self._route(flow, message, history)
@@ -139,7 +141,7 @@ class Pipeline:
         run = _Run(message, history, hint, flow, route, case_file, truth)
         written = self._write(run)
         checks = self._final_checks(run, written)
-        decision = self._routing(run, written, checks, contacts)
+        decision = self._routing(run, written, checks, contacts, open_case)
         return Result(message, written.verdict, run.truth, checks, decision, written.investigation.calls, run.notes,
                       flow=flow, agent=written.writer, route=route)
 
@@ -211,7 +213,7 @@ class Pipeline:
         if truth.status is Status.NOT_FOUND:
             return "the number is well formed but no shipment has it: fixed reply"
         if truth.status is Status.NO_REFERENCE and malformed_reference(message):
-            return "the Xindus number is incomplete: fixed reply, never a guess at the closest match"
+            return "the number is not a valid shipment number: fixed reply naming it, never a guess at a match"
         if truth.status is Status.NO_REFERENCE and sum(ch.isdigit() for ch in message) < 5:
             return "no shipment number in the message: fixed reply asking for it"
         # (a NO_REFERENCE message with many digits may hold a number written oddly: the LLM tries to read it)
@@ -284,13 +286,14 @@ class Pipeline:
         return checks
 
     def _routing(self, run: _Run, written: _Written, checks: list[CheckResult],
-                 contacts: dict[str, int]) -> Decision:
+                 contacts: dict[str, int], open_case: str = "") -> Decision:
         truth = run.truth
         count = contacts.get(truth.shipment_id, 0) + 1 if truth.shipment_id else 1
         with _Stage(run.flow, "routing", "Routing decides", "plain code") as stage, \
                 tracing.observation("routing") as obs:
             decision = decide(truth, checks, run.message, self.rules, run.extra_flags,
-                              written.verdict.escalate_reason, run.route.handover, contact_count=count)
+                              written.verdict.escalate_reason, run.route.handover, contact_count=count,
+                              open_case=open_case)
             task = decision.task and decision.task.to_dict()
             obs.update(output={"action": decision.action.value, "reasons": decision.reasons, "task": task})
             stage.update(action=decision.action.value, reasons=decision.reasons, task=task,

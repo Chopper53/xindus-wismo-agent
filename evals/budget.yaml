@@ -1,0 +1,9 @@
+# Cost and speed are pass/fail, not just reported. An LLM eval run fails (exit 1) when a per-case figure
+# goes over its limit here. Template (offline) runs cost nothing and skip this.
+# Set with headroom over the measured live runs (Gemini 2.5 Flash, Dec 2026):
+#   main 0.6 calls, 2,055 tokens, 3.0 s median, largest 6,859 tokens
+#   holdout 1.2 calls, 3,977 tokens, 4.1 s median, largest 7,574 tokens
+avg_llm_calls: 2.0          # LLM calls per message, on average
+avg_tokens: 6000            # tokens per message, on average
+max_tokens: 12000           # tokens for the single most expensive message
+median_seconds: 10          # median time to a decision

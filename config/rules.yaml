@@ -93,3 +93,10 @@ routing:
   severely_overdue_after_hours: 72   # overdue by this much on top of max_hours
   sensitive_words: [refund, compensation, claim, damaged, broken, lost, stolen, lawyer, legal, chargeback, cancel]
   worry_words: [lost, stolen]  # only critical when stated ("it's lost"), not asked ("is it lost?")
+  # A cheap floor that works with no model at all (the router and the agent are the main detectors).
+  # Matched with their word forms. Written from common complaint vocabulary; English and Hinglish.
+  sensitive_phrases: [smashed, shattered, crushed, cracked, dented, leaking, ruined, "money back", reimburse,
+                      "charged twice", chargeback, dispute, attorney, sue, "consumer forum", "consumer court",
+                      manager, supervisor, complaint, fraud, scam, "never received", "never got", "never arrived", "not received", "have nothing", "got nothing",
+                      "wrong item", "empty box", "paisa wapas", "paise wapas", "toot gaya", "tut gaya", kharab,
+                      nuksan, dhokha, shikayat, "mila nahi", "nahi mila"]

@@ -64,9 +64,15 @@ def tidy_references(text: str) -> str:
     return text
 
 
+BARE_NUMBER = re.compile(r"(?<![\w-])\d{4,11}(?![\w-])")
+
+
 def malformed_reference(text: str) -> str | None:
-    """'XD-1006' (4 digits) -> 'XD-1006': a Xindus number that cannot be complete. None if there is none."""
-    match = MALFORMED_XD.search(tidy_references(text))
+    """A number that is not a valid reference, so the reply can name it instead of asking again:
+    'XD-1006' (4 digits, cannot be complete) or a bare '10011' / '5033' typed without its prefix.
+    Never resolved to a shipment: the reply asks. None if there is none."""
+    tidy = tidy_references(text)
+    match = MALFORMED_XD.search(tidy) or BARE_NUMBER.search(tidy)
     return match.group(0).upper() if match else None
 
 

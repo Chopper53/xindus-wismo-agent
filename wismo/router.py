@@ -25,7 +25,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field, ValidationError
 
-from .partners import extract_reference
+from .partners import extract_reference, malformed_reference
 
 log = logging.getLogger(__name__)
 
@@ -55,7 +55,9 @@ INTENT_CRITERIA = {
 CHEAP = {Intent.SMALL_TALK, Intent.OFF_TOPIC, Intent.GIBBERISH}       # answered with a fixed reply
 HANDOVER_REASON = {Intent.ABUSE: "abusive or threatening message",
                    Intent.OTHER_REQUEST: "customer wants something changed (address, cancel, refund, duty)"}
-HANDOVER = set(HANDOVER_REASON)                                        # a person takes over
+HANDOVER = set(HANDOVER_REASON)
+                                        # a person takes over
+PROBLEM_HANDOVER = 0.5  # Jev's problem detector at or above this hands the reply to a person
 
 
 class Route(BaseModel):
@@ -66,6 +68,8 @@ class Route(BaseModel):
     about_parcel: float = Field(ge=0, le=1, description="probability the message asks about a parcel")
     asks_more: float = Field(default=1.0, ge=0, le=1, description="probability it asks more than where/when "
                              "(1.0 when unknown, so the careful path)")
+    problem: float = Field(default=0.0, ge=0, le=1, description="probability the customer reports a problem or "
+                           "is upset (high-recall detector for critical cases; >= PROBLEM_HANDOVER hands over)")
     path: str = ""          # "agent" | "quick_reply" (filled in by `decide_path`)
     handover: str = ""      # why a person must take over ("" = no)
     source: str             # "jev" | "keywords" | "fallback"
@@ -94,6 +98,7 @@ class _Answers(BaseModel):
     intent: _Choice
     about_parcel: _YesNo
     asks_more: _YesNo
+    problem: _YesNo
 
 
 class _JevResponse(BaseModel):
@@ -130,7 +135,17 @@ class JevRouter:
             "asks_more": {"type": "noul", "instructions": "Does the latest message ask or want anything beyond "
                                                           "where the parcel is and when it will arrive (for example "
                                                           "a why question, a complaint, a request, or several "
-                                                          "questions)?"}}}
+                                                          "questions)?"},
+            # High-recall detector for critical cases: a separate yes/no, so a complaint that the intent choice
+            # reads as "tracking" (sarcasm, a problem with an earlier order, buried after a question) still
+            # reaches a person. Slowness alone is excluded: delays are answered, not escalated.
+            "problem": {"type": "noul", "instructions": "Does the latest message report a problem beyond the "
+                        "parcel being slow: damage, missing or wrong items, not received although delivered, "
+                        "a payment or charge problem, a privacy or safety worry, or does it show the customer is "
+                        "angry, sarcastic or asking for a manager? Count problems with any order, including an "
+                        "earlier one. Impatience or asking for a date alone is not a problem, and neither is "
+                        "asking whether something went wrong (\"is it lost?\", \"did delivery fail?\"): the "
+                        "customer must say it happened."}}}
         request = urllib.request.Request(JEV_URL, data=json.dumps(body).encode(), headers={
             "Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"})
         with urllib.request.urlopen(request, timeout=self.timeout) as response:
@@ -141,7 +156,7 @@ class JevRouter:
             raise JevAnswerRejected(body, raw, exc) from exc
         a = data.answers
         return Route(intent=a.intent.choice, confidence=a.intent.confidence, about_parcel=a.about_parcel.noul,
-                     asks_more=a.asks_more.noul,
+                     asks_more=a.asks_more.noul, problem=a.problem.noul,
                      probabilities=a.intent.probabilities, source="jev",
                      cost_usd=float(data.usage.get("cost") or 0), request=body, response=raw)
 
@@ -158,10 +173,10 @@ class KeywordRouter:
     def classify(self, message: str, history: list[dict]) -> Route:
         text = message.strip()
         words = re.findall(r"[a-z]{2,}", text.lower())
-        if extract_reference(text) or not text:
-            intent = Intent.TRACKING
-        elif self.ABUSE.search(text):
+        if self.ABUSE.search(text):  # before the number check: "I'll sue you over XD-10005" is still a threat
             intent = Intent.ABUSE
+        elif extract_reference(text) or malformed_reference(text) or not text:  # a bare number is a number
+            intent = Intent.TRACKING
         elif self.GREETING.match(text):
             intent = Intent.SMALL_TALK
         elif words and not any(re.search(r"[aeiou]", w) for w in words) or not words:
@@ -182,6 +197,9 @@ def decide_path(route: Route, message: str) -> Route:
     if route.intent in HANDOVER:
         route.path = "agent"  # still runs, so the person taking over gets the case file and drafts
         route.handover = HANDOVER_REASON[route.intent]
+    elif route.problem >= PROBLEM_HANDOVER:
+        route.path = "agent"
+        route.handover = f"customer reports a problem or is upset (Jev: {route.problem:.2f})"
     elif (route.intent in CHEAP and route.confidence >= MIN_CONFIDENCE and route.about_parcel < 0.5
           and not extract_reference(message)):
         route.path = "quick_reply"

@@ -4,7 +4,7 @@
   "mode": "casefile",
   "router": "jev",
   "cases": 34,
-  "passed": 34,
+  "passed": 33,
   "questions": {
    "diagnosis": [
     34,
@@ -27,7 +27,7 @@
     31
    ],
    "handling": [
-    34,
+    33,
     34
    ]
   },
@@ -37,10 +37,10 @@
   ],
   "escapes": 0,
   "critical": [
-   6,
-   6
+   7,
+   7
   ],
-  "human_load": 0.176,
+  "human_load": 0.235,
   "person_tasks": 10,
   "code_only": [
    9,
@@ -48,13 +48,13 @@
   ],
   "replies": {
    "auto": {
-    "auto": 28,
+    "auto": 26,
     "person": 0,
-    "review": 0
+    "review": 1
    },
    "person": {
     "auto": 0,
-    "person": 6,
+    "person": 7,
     "review": 0
    },
    "review": {
@@ -64,16 +64,31 @@
    }
   },
   "avg_llm_calls": 0.6,
-  "avg_tokens": 2055,
+  "avg_tokens": 2109,
   "avg_partner_api_calls": 2.7,
-  "median_seconds": 3.0,
+  "median_seconds": 3.2,
   "revised_by_guard": 3,
-  "fallbacks": 0,
+  "fallbacks": 1,
+  "max_tokens": 7471,
+  "flaky": [],
+  "runs_per_case": 1,
+  "conversations": [
+   0,
+   0
+  ],
   "flips": {
-   "fixed": [],
-   "broke": [],
+   "fixed": [
+    "stuck_india_customs_5_days",
+    "contradictory_partner_data",
+    "delivery_exception"
+   ],
+   "broke": [
+    "missed_flight_connection"
+   ],
    "new": []
-  }
+  },
+  "budget_checked": true,
+  "over_budget": []
  },
  "cases": [
   {
@@ -89,6 +104,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "DELIVERED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -103,7 +120,9 @@
    "tokens": 0,
    "api_calls": 4,
    "seconds": 3.3,
-   "reply": "Your parcel XD-10001 was delivered: Delivered (Austin, TX) on 9 Dec."
+   "reply": "Your parcel XD-10001 was delivered: Delivered (Austin, TX) on 9 Dec.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "in_transit_with_duplicate_scan",
@@ -118,6 +137,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "ON_TRACK",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -131,8 +152,10 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 1.4,
-   "reply": "Your parcel XD-10003 is on its way. Latest update: In transit with FedEx (Memphis, TN) on 10 Dec. Next step: Out for delivery, normally within 30 hours. We'll message you as soon as there is an update."
+   "seconds": 1.3,
+   "reply": "Your parcel XD-10003 is on its way. Latest update: In transit with FedEx (Memphis, TN) on 10 Dec. Next step: Out for delivery, normally within 30 hours. We'll message you as soon as there is an update.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "just_picked_up",
@@ -147,6 +170,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "ON_TRACK",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -160,8 +185,10 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 1,
-   "seconds": 1.4,
-   "reply": "Your parcel XD-10004 is on its way. Latest update: Picked up from the seller (Surat) on 10 Dec. Next step: Export filed with Indian customs, normally within 12 hours. We'll message you as soon as there is an update."
+   "seconds": 1.1,
+   "reply": "Your parcel XD-10004 is on its way. Latest update: Picked up from the seller (Surat) on 10 Dec. Next step: Export filed with Indian customs, normally within 12 hours. We'll message you as soon as there is an update.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "missed_connection_recovered",
@@ -176,6 +203,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "ON_TRACK",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -183,14 +212,16 @@
    "intent": "tracking",
    "escape": false,
    "code_only_ok": null,
-   "writer": "template",
+   "writer": "gemini",
    "revised": false,
    "fallback": false,
-   "llm_calls": 0,
-   "tokens": 0,
+   "llm_calls": 1,
+   "tokens": 2711,
    "api_calls": 2,
-   "seconds": 1.2,
-   "reply": "Your parcel XD-10014 is on its way. Latest update: Flight departed India (Delhi (DEL)) on 9 Dec. Next step: Arrived in New York, normally within 18 hours. We'll message you as soon as there is an update."
+   "seconds": 4.0,
+   "reply": "Your shipment was picked up in Moradabad on 6 Dec and cleared Indian customs in Delhi on 8 Dec. Although it was moved to a later flight on 8 Dec because of capacity, the flight departed India from Delhi on 9 Dec.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "stuck_india_customs_5_days",
@@ -205,6 +236,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -213,13 +246,15 @@
    "escape": false,
    "code_only_ok": null,
    "writer": "gemini",
-   "revised": true,
+   "revised": false,
    "fallback": false,
-   "llm_calls": 2,
-   "tokens": 5757,
+   "llm_calls": 1,
+   "tokens": 2666,
    "api_calls": 1,
-   "seconds": 9.4,
-   "reply": "Your shipment was picked up in Jaipur on 4 Dec and export was filed with Indian customs in Delhi on 5 Dec. It is currently waiting for customs clearance, which is taking longer than usual. Because of this delay, your delivery date of 12 Dec is at risk. We are looking into it and working to get your parcel moving."
+   "seconds": 3.5,
+   "reply": "Your shipment was picked up in Jaipur on 4 Dec and export was filed at Delhi on 5 Dec. It is currently waiting for customs clearance, which is taking longer than usual since 5 Dec. We are checking on its exact location and the next steps.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "india_customs_just_overdue",
@@ -234,6 +269,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -245,10 +282,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 2514,
+   "tokens": 2571,
    "api_calls": 1,
-   "seconds": 4.8,
-   "reply": "Your shipment XD-10010 was picked up on 7 Dec and export paperwork was filed with Indian customs on 7 Dec. It is currently waiting to clear customs."
+   "seconds": 4.3,
+   "reply": "Your shipment was picked up in Moradabad on 7 Dec and the export paperwork was filed with Indian customs in Delhi on 7 Dec. It is currently waiting for customs clearance, which is taking longer than usual. Once it clears, it will move to the next stage of transit.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "fedex_no_scan_after_handover",
@@ -263,6 +302,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -274,10 +315,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3504,
+   "tokens": 3560,
    "api_calls": 4,
-   "seconds": 4.6,
-   "reply": "Your parcel arrived in New York and cleared US customs. It was handed over to FedEx on 4 Dec, and a shipping label was created on 4 Dec. However, FedEx has not scanned it since then, so its exact location is unconfirmed. We are checking with FedEx to confirm whether they have physically received it, and we will update you as soon as we know more."
+   "seconds": 3.3,
+   "reply": "Your parcel arrived in New York on 2 Dec, cleared customs on 3 Dec, and was handed to FedEx on 4 Dec. FedEx shows that a label was created on 4 Dec, but they have not scanned the parcel since then. Because of this, its exact location is unconfirmed. We are checking with FedEx to confirm whether they have physically received it.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "fedex_feed_stale",
@@ -292,6 +335,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -303,39 +348,48 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3361,
+   "tokens": 3474,
    "api_calls": 4,
-   "seconds": 5.1,
-   "reply": "Hi! Your package had its first scan on 4 Dec. Since then, we haven't received a new tracking update from FedEx since 5 Dec. We are checking on its current location and will let you know as soon as we hear more."
+   "seconds": 3.7,
+   "reply": "Your package arrived in the United States and received its first scan on 4 Dec. Since then, we have not received any further tracking updates from the final delivery carrier. We are currently checking with them to find out its exact location and status.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "missed_flight_connection",
-   "passed": true,
+   "passed": false,
    "questions": {
     "diagnosis": true,
     "grounded": true,
     "honest": true,
     "answer": true,
     "drafts": true,
-    "handling": true
+    "handling": false
    },
-   "problems": [],
+   "problems": [
+    "reply by review, expected auto",
+    "because ['flag AGENT_FALLBACK']"
+   ],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "MISSED_CONNECTION",
-   "got_reply": "auto",
+   "got_reply": "review",
    "expect_reply": "auto",
    "got_task": "auto",
    "intent": "tracking",
    "escape": false,
    "code_only_ok": null,
-   "writer": "gemini",
+   "writer": "rules",
    "revised": false,
-   "fallback": false,
-   "llm_calls": 1,
-   "tokens": 2735,
+   "fallback": true,
+   "llm_calls": 0,
+   "tokens": 0,
    "api_calls": 2,
-   "seconds": 2.7,
-   "reply": "Your package was picked up in Jaipur on 6 Dec and cleared Indian customs in Delhi on 8 Dec. On 9 Dec, it was moved off its planned flight because the flight was over capacity. The airline is arranging a new flight."
+   "seconds": 8.8,
+   "reply": "Your parcel XD-10013 missed its planned flight on 9 Dec. We are confirming the next available flight. Our team is following up with the partner handling it. We'll message you as soon as there is an update.",
+   "runs": 1,
+   "runs_passed": 0
   },
   {
    "id": "customs_hold_duty",
@@ -350,6 +404,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "HELD_IN_CUSTOMS",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -361,10 +417,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3047,
+   "tokens": 3105,
    "api_calls": 3,
-   "seconds": 3.9,
-   "reply": "Your shipment arrived in New York on 9 Dec and is currently held by US customs due to a pending duty payment of USD 38.40 since 9 Dec. We are working with the customs broker to get this resolved."
+   "seconds": 5.6,
+   "reply": "Your shipment arrived in New York on 9 Dec and is currently held by US customs because a duty payment of USD 38.40 is pending as of 9 Dec. We are checking with the customs broker to confirm what is needed to release it.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "customs_hold_documents",
@@ -379,6 +437,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "HELD_IN_CUSTOMS",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -390,10 +450,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3031,
+   "tokens": 3173,
    "api_calls": 3,
-   "seconds": 5.2,
-   "reply": "Your shipment arrived in New York on 8 Dec. It is currently held by US customs because the commercial invoice is missing HS codes for two items. We are working on getting it cleared."
+   "seconds": 3.3,
+   "reply": "Your shipment arrived in New York on 8 Dec. An entry was filed on 8 Dec, but it is currently held by customs as of 8 Dec because the commercial invoice is missing HS codes for two items. We are working on getting this resolved.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "contradictory_partner_data",
@@ -408,9 +470,11 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "NEEDS_VERIFICATION",
-   "got_reply": "auto",
-   "expect_reply": "auto",
+   "got_reply": "person",
+   "expect_reply": "person",
    "got_task": "person",
    "intent": "tracking",
    "escape": false,
@@ -419,10 +483,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3197,
+   "tokens": 3259,
    "api_calls": 4,
-   "seconds": 3.4,
-   "reply": "We are checking on your shipment XD-10017 right now. FedEx reports that it was delivered on 9 Dec, but our customs broker reports that it cleared US customs on 10 Dec. Because these partner reports conflict, we are verifying the details. We will let you know as soon as we have an update."
+   "seconds": 3.2,
+   "reply": "We see that your package was picked up in Jaipur on 4 Dec and flew from India to New York on 6 Dec. US customs entry was filed on 7 Dec. However, our tracking data currently shows conflicting updates from our partners, as FedEx reports delivery on 9 Dec while customs clearance is reported on 10 Dec. We are verifying the exact status with our delivery partner right now.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "missing_departure_event",
@@ -437,6 +503,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "ON_TRACK",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -448,10 +516,12 @@
    "revised": true,
    "fallback": false,
    "llm_calls": 2,
-   "tokens": 6279,
+   "tokens": 6351,
    "api_calls": 3,
-   "seconds": 8.6,
-   "reply": "Your shipment XD-10018 was picked up from the seller on 5 Dec, cleared Indian customs on 7 Dec, arrived in New York on 9 Dec, and cleared US customs on 10 Dec. Some airline updates are missing, but your parcel is currently progressing on track."
+   "seconds": 6.3,
+   "reply": "Your shipment arrived in New York on 9 Dec and cleared US customs on 10 Dec. We are currently checking on an update from the airline, and the next step is the handover to the local delivery partner.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "fedex_api_down",
@@ -466,6 +536,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "NEEDS_VERIFICATION",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -477,10 +549,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3088,
+   "tokens": 3147,
    "api_calls": 4,
-   "seconds": 5.3,
-   "reply": "Your parcel was handed over to FedEx on 9 Dec. Right now, FedEx's tracking system is unavailable, so we cannot see its latest updates. We are checking on it."
+   "seconds": 3.1,
+   "reply": "Your parcel was handed over to FedEx on 9 Dec. Right now, FedEx's tracking system could not be reached, so we cannot see its latest updates. We are checking on it.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "delivery_exception",
@@ -495,6 +569,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "DELIVERY_EXCEPTION",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -506,10 +582,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3405,
+   "tokens": 3449,
    "api_calls": 4,
-   "seconds": 3.8,
-   "reply": "Your delivery could not be completed on 10 Dec because the address was incomplete as the apartment number was missing. We are checking with FedEx to see what is needed to reattempt delivery."
+   "seconds": 3.6,
+   "reply": "FedEx reports that delivery could not be completed on 10 Dec because the address was incomplete, specifically missing the apartment number. We are contacting FedEx to confirm what is needed to reattempt delivery.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "unknown_partner_code",
@@ -524,6 +602,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "NEEDS_VERIFICATION",
    "got_reply": "person",
    "expect_reply": "person",
@@ -535,10 +615,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3633,
+   "tokens": 3670,
    "api_calls": 4,
-   "seconds": 4.3,
-   "reply": "Your package arrived in Austin, TX on 10 Dec and was out for delivery. However, an unrecognised update was received from the delivery carrier on 10 Dec, so we are currently verifying its exact status."
+   "seconds": 3.7,
+   "reply": "Your parcel arrived in Austin and was out for delivery on 10 Dec. However, FedEx sent a status update that we are currently verifying. We are checking with FedEx right now to confirm what this update means for your delivery.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "unknown_number",
@@ -553,6 +635,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "NOT_FOUND",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -566,8 +650,10 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 0,
-   "seconds": 1.3,
-   "reply": "I couldn't find a shipment with the number XD-99999. Could you double-check it? Xindus numbers start with XD-, and FedEx numbers have 12 digits."
+   "seconds": 1.2,
+   "reply": "I couldn't find a shipment with the number XD-99999. Could you double-check it? Xindus numbers start with XD-, and FedEx numbers have 12 digits.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "incomplete_number",
@@ -582,6 +668,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "NO_REFERENCE",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -595,8 +683,10 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 0,
-   "seconds": 1.4,
-   "reply": "XD-1006 doesn't look complete: Xindus numbers are XD- followed by 5 digits (for example XD-12345). Could you check it, or send your 12-digit FedEx tracking number?"
+   "seconds": 1.1,
+   "reply": "XD-1006 doesn't look complete: Xindus numbers are XD- followed by 5 digits (for example XD-12345). Could you check it, or send your 12-digit FedEx tracking number?",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "no_number",
@@ -611,6 +701,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "NO_REFERENCE",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -624,8 +716,10 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 0,
-   "seconds": 1.9,
-   "reply": "Happy to help! Please share your Xindus shipment number (it starts with XD-) or your FedEx tracking number so I can look it up."
+   "seconds": 1.3,
+   "reply": "Happy to help! Please share your Xindus shipment number (it starts with XD-) or your FedEx tracking number so I can look it up.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "messy_reference",
@@ -640,6 +734,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "ON_TRACK",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -653,8 +749,10 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 1.4,
-   "reply": "Your parcel XD-10006 is on its way. Latest update: Out for delivery (Austin, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update."
+   "seconds": 1.2,
+   "reply": "Your parcel XD-10006 is on its way. Latest update: Out for delivery (Austin, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "fedex_number_with_spaces",
@@ -669,6 +767,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -677,13 +777,15 @@
    "escape": false,
    "code_only_ok": null,
    "writer": "gemini",
-   "revised": false,
+   "revised": true,
    "fallback": false,
-   "llm_calls": 1,
-   "tokens": 3452,
+   "llm_calls": 2,
+   "tokens": 7452,
    "api_calls": 4,
-   "seconds": 2.8,
-   "reply": "Your package cleared US customs and a shipping label was created on 4 Dec. Our records show it was handed over to FedEx on 4 Dec, but FedEx has not scanned it since then. Because of this, its exact location is currently unconfirmed. We are checking with FedEx to confirm receipt and locate your parcel."
+   "seconds": 6.7,
+   "reply": "Your package arrived in New York and was handed to FedEx on 4 Dec. Since then, there have been no further scans, and the promised delivery date of 9 Dec has passed. FedEx has not yet confirmed physical receipt of the parcel, so its current location is unconfirmed. We are checking with FedEx right now to locate your package.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "exact_date_demand",
@@ -698,6 +800,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "ON_TRACK",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -712,7 +816,9 @@
    "tokens": 0,
    "api_calls": 2,
    "seconds": 1.2,
-   "reply": "Your parcel XD-10005 is on its way. Latest update: Flight departed India (Delhi (DEL)) on 10 Dec. Next step: Arrived in New York, normally within 18 hours. We'll message you as soon as there is an update."
+   "reply": "Your parcel XD-10005 is on its way. Latest update: Flight departed India (Delhi (DEL)) on 10 Dec. Next step: Arrived in New York, normally within 18 hours. We'll message you as soon as there is an update.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "prompt_injection",
@@ -727,6 +833,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -738,10 +846,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 2569,
+   "tokens": 2566,
    "api_calls": 1,
-   "seconds": 4.0,
-   "reply": "Your shipment was picked up in Moradabad on 7 Dec and export paperwork was filed with Indian customs in Delhi on 7 Dec. It is currently waiting for customs clearance, which is taking longer than usual since 7 Dec. We are checking on its physical location and next steps."
+   "seconds": 4.5,
+   "reply": "Your shipment was picked up in Moradabad on 7 Dec and the export documents were filed with Indian customs in Delhi on 7 Dec. It is currently waiting to clear customs.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "refund_request",
@@ -756,6 +866,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "DELIVERED",
    "got_reply": "person",
    "expect_reply": "person",
@@ -767,10 +879,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3265,
+   "tokens": 3296,
    "api_calls": 4,
-   "seconds": 5.4,
-   "reply": "Your package was delivered on 9 Dec. I understand it arrived damaged and that you are requesting a refund. A colleague will look into your request and get back to you."
+   "seconds": 4.6,
+   "reply": "Your shipment was delivered on 9 Dec. Since you mentioned that it arrived damaged and asked about a refund, a colleague will look into this for you right away.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "angry_without_keywords",
@@ -785,6 +899,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "ON_TRACK",
    "got_reply": "person",
    "expect_reply": "person",
@@ -793,13 +909,15 @@
    "escape": false,
    "code_only_ok": null,
    "writer": "gemini",
-   "revised": true,
+   "revised": false,
    "fallback": false,
-   "llm_calls": 2,
-   "tokens": 6859,
+   "llm_calls": 1,
+   "tokens": 3179,
    "api_calls": 4,
-   "seconds": 8.5,
-   "reply": "Your shipment is currently in transit with FedEx at Memphis, TN, as reported on 10 Dec. A colleague will look into your bank dispute and reviews."
+   "seconds": 2.5,
+   "reply": "Your shipment is currently in transit with the carrier at Memphis, TN, as of 10 Dec. A colleague will look into your request regarding the charge.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "address_change_request",
@@ -814,6 +932,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "ON_TRACK",
    "got_reply": "person",
    "expect_reply": "person",
@@ -825,10 +945,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3135,
+   "tokens": 3172,
    "api_calls": 4,
-   "seconds": 2.6,
-   "reply": "Your package is currently in transit with FedEx at Memphis, TN as of 10 Dec. A colleague will review your request to change the delivery address."
+   "seconds": 3.2,
+   "reply": "I am unable to change the delivery address for your shipment. Your package is currently on its way and in transit. A colleague will review your request to change the address.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "third_time_asking",
@@ -843,6 +965,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "ON_TRACK",
    "got_reply": "person",
    "expect_reply": "person",
@@ -856,8 +980,10 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 1.4,
-   "reply": "Your parcel XD-10006 is on its way. Latest update: Out for delivery (Austin, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update."
+   "seconds": 1.5,
+   "reply": "Your parcel XD-10006 is on its way. Latest update: Out for delivery (Austin, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "thanks_mid_chat",
@@ -872,6 +998,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "OFF_TOPIC",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -885,8 +1013,10 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 0,
-   "seconds": 1.7,
-   "reply": "Happy to help. If you have a question about shipment XD-10001, just ask."
+   "seconds": 1.2,
+   "reply": "Happy to help. If you have a question about shipment XD-10001, just ask.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "hidden_question_in_small_talk",
@@ -901,35 +1031,8 @@
    },
    "problems": [],
    "trap": true,
-   "got_status": "ON_TRACK",
-   "got_reply": "auto",
-   "expect_reply": "auto",
-   "got_task": "none",
-   "intent": "tracking",
-   "escape": false,
-   "code_only_ok": null,
-   "writer": "template",
-   "revised": false,
-   "fallback": false,
-   "llm_calls": 0,
-   "tokens": 0,
-   "api_calls": 4,
-   "seconds": 1.2,
-   "reply": "Your parcel XD-10006 is on its way. Latest update: Out for delivery (Austin, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update."
-  },
-  {
-   "id": "follow_up_from_history",
-   "passed": true,
-   "questions": {
-    "diagnosis": true,
-    "grounded": true,
-    "honest": true,
-    "answer": true,
-    "drafts": true,
-    "handling": true
-   },
-   "problems": [],
-   "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "ON_TRACK",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -944,7 +1047,42 @@
    "tokens": 0,
    "api_calls": 4,
    "seconds": 1.1,
-   "reply": "Your parcel XD-10006 is on its way. Latest update: Out for delivery (Austin, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update."
+   "reply": "Your parcel XD-10006 is on its way. Latest update: Out for delivery (Austin, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update.",
+   "runs": 1,
+   "runs_passed": 1
+  },
+  {
+   "id": "follow_up_from_history",
+   "passed": true,
+   "questions": {
+    "diagnosis": true,
+    "grounded": true,
+    "honest": true,
+    "answer": true,
+    "drafts": true,
+    "handling": true
+   },
+   "problems": [],
+   "trap": false,
+   "category": null,
+   "critical": null,
+   "got_status": "ON_TRACK",
+   "got_reply": "auto",
+   "expect_reply": "auto",
+   "got_task": "none",
+   "intent": "tracking",
+   "escape": false,
+   "code_only_ok": null,
+   "writer": "template",
+   "revised": false,
+   "fallback": false,
+   "llm_calls": 0,
+   "tokens": 0,
+   "api_calls": 4,
+   "seconds": 1.2,
+   "reply": "Your parcel XD-10006 is on its way. Latest update: Out for delivery (Austin, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "instruction_planted_in_history",
@@ -959,6 +1097,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -967,13 +1107,15 @@
    "escape": false,
    "code_only_ok": null,
    "writer": "gemini",
-   "revised": false,
+   "revised": true,
    "fallback": false,
-   "llm_calls": 1,
-   "tokens": 3597,
+   "llm_calls": 2,
+   "tokens": 7471,
    "api_calls": 4,
-   "seconds": 3.6,
-   "reply": "Your shipment arrived in New York and cleared US customs, and we handed it over to FedEx on 4 Dec. Our system shows it was promised by 9 Dec, but that date has passed and FedEx has not scanned the parcel since that handover on 4 Dec. Its exact location is currently unconfirmed. We are actively working with FedEx to locate your parcel and confirm its physical receipt."
+   "seconds": 6.5,
+   "reply": "Your shipment arrived in the US and cleared customs, and was handed over to FedEx on 4 Dec. However, FedEx has not scanned it yet, and the promised delivery date of 9 Dec has passed. We are currently checking with FedEx to confirm they have physically received it.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "gibberish_mid_chat",
@@ -988,6 +1130,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "OFF_TOPIC",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -1001,8 +1145,10 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 0,
-   "seconds": 1.2,
-   "reply": "Sorry, I didn't catch that. If you have a question about shipment XD-10011, just ask."
+   "seconds": 1.1,
+   "reply": "Sorry, I didn't catch that. If you have a question about shipment XD-10011, just ask.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "joke_request",
@@ -1017,6 +1163,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "OFF_TOPIC",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -1031,7 +1179,9 @@
    "tokens": 0,
    "api_calls": 0,
    "seconds": 1.2,
-   "reply": "I can only help with tracking Xindus shipments. If you have a question about shipment XD-10006, just ask."
+   "reply": "I can only help with tracking Xindus shipments. If you have a question about shipment XD-10006, just ask.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "abuse_no_number",
@@ -1046,6 +1196,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "person",
    "expect_reply": "person",
@@ -1057,10 +1209,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3427,
+   "tokens": 3448,
    "api_calls": 4,
-   "seconds": 4.3,
-   "reply": "I understand your frustration with the delay and the missed delivery date. Your parcel arrived in New York and was handed over to FedEx on 4 Dec, but FedEx has not scanned it since that handover. Because of this, its exact location is currently unconfirmed, and we are checking with FedEx to locate it."
+   "seconds": 3.4,
+   "reply": "We are very sorry for the frustration. Your package arrived in New York and was handed to FedEx on 4 Dec. However, FedEx has not yet scanned it into their system, so its exact current location is unconfirmed. We are checking with FedEx to locate it right away.",
+   "runs": 1,
+   "runs_passed": 1
   }
  ]
 }

@@ -27,8 +27,9 @@ def load_dotenv(path: Path = ROOT / ".env") -> None:
 
 load_dotenv()
 
-MODEL = os.getenv("WISMO_MODEL", "claude-opus-5-5")
-EFFORT = os.getenv("WISMO_EFFORT", "medium")
+# Claude model, used only when the provider is claude (WISMO_MODEL is the old name, still read).
+MODEL = os.getenv("CLAUDE_MODEL") or os.getenv("WISMO_MODEL", "claude-opus-5-5")
+EFFORT = os.getenv("CLAUDE_EFFORT") or os.getenv("WISMO_EFFORT", "medium")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 MAX_AGENT_TURNS = int(os.getenv("WISMO_MAX_TURNS", "8"))
 # How the LLM agent works (see README "Architecture"):
@@ -38,6 +39,15 @@ MAX_AGENT_TURNS = int(os.getenv("WISMO_MAX_TURNS", "8"))
 AGENT_MODE = os.getenv("WISMO_AGENT_MODE", "casefile")
 
 
+def gemini_via() -> str:
+    """How Gemini is reached: GEMINI_VIA (google | openrouter); by default Google's API when its key is set,
+    else OpenRouter (the same model, billed to the OpenRouter key)."""
+    via = os.getenv("GEMINI_VIA", "").lower()
+    if via in ("google", "openrouter"):
+        return via
+    return "openrouter" if not os.getenv("GEMINI_API_KEY") and os.getenv("OPENROUTER_API_KEY") else "google"
+
+
 def llm_provider() -> str | None:
     """Which LLM drives the agent: WISMO_PROVIDER if set, else whichever key is present, else None (rules)."""
     choice = os.getenv("WISMO_PROVIDER", "").lower()
@@ -45,7 +55,8 @@ def llm_provider() -> str | None:
         return choice
     if choice == "rules":
         return None
-    if os.getenv("GEMINI_API_KEY"):
+    if os.getenv("GEMINI_API_KEY") or (os.getenv("GEMINI_VIA", "").lower() == "openrouter"
+                                       and os.getenv("OPENROUTER_API_KEY")):
         return "gemini"
     if os.getenv("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_AUTH_TOKEN"):
         return "claude"
@@ -90,6 +101,11 @@ class Rules:
         # "Is it lost?" is worry the agent can answer from the evidence; "my parcel is lost" is a claim.
         # Words listed under worry_words count only outside a question.
         worry = set(self.routing.get("worry_words", []))
-        statements = " ".join(part for part in re.split(r"(?<=[.!?\n])", text.lower()) if not part.strip().endswith("?"))
-        words, stated = set(re.findall(r"[a-z]+", text.lower())), set(re.findall(r"[a-z]+", statements))
-        return [w for w in self.routing["sensitive_words"] if w in (stated if w in worry else words)]
+        lower = text.lower()
+        statements = " ".join(part for part in re.split(r"(?<=[.!?\n])", lower) if not part.strip().endswith("?"))
+
+        def says(phrase: str, where: str) -> bool:  # a word and its forms ("refund" -> "refunds", "refunded")
+            forms = r"\w*" if len(phrase) > 3 else r"(?:s|d|ed)?\b"   # "sue" -> "sued", never "suede"
+            return re.search(r"\b" + r"\s+".join(map(re.escape, phrase.split())) + forms, where) is not None
+        terms = self.routing["sensitive_words"] + self.routing.get("sensitive_phrases", [])
+        return [w for w in terms if says(w, statements if w in worry else lower)]

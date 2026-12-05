@@ -204,10 +204,14 @@ class Desk:
                 contacts = Counter(sid for c in self.cases.values()
                                    if c.session == case.session and c.first_message < case.first_message
                                    and (sid := (c.result or {}).get("shipment_id")))
+                # Sticky: a case in this chat still waiting for a person keeps the chat with that person.
+                held = next((c for c in self.cases.values() if c.session == case.session and c is not case
+                             and c.first_message < case.first_message and c.state in NEEDS_PERSON), None)
+                open_case = f"case {held.id} ({held.message[:60]})" if held else ""
             result = self.pipeline.handle(case.message, session_id=case.session, tags=["web", case.source],
                                           history=history, focus=case.focus or None, contacts=contacts,
                                           earlier_reference=self.last_shipment.get(case.session),
-                                          metadata={"case_id": case.id})
+                                          metadata={"case_id": case.id}, open_case=open_case)
             if result.truth.shipment_id:
                 self.last_shipment[case.session] = result.truth.shipment_id
             data = result_to_json(result, self.pipeline)

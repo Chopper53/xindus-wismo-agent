@@ -178,6 +178,13 @@ class Draft:
     text: str
     cited_ids: list[str] = field(default_factory=list)
 
+    @classmethod
+    def from_tool_input(cls, data: dict) -> Draft:
+        """Only the known fields: a misspelt key (an LLM once sent "cited_cited_ids") must not crash the case.
+        Missing citations then fail the grounding check, and the draft is sent back to be fixed."""
+        ids = data.get("cited_ids")
+        return cls(text=str(data.get("text") or ""), cited_ids=[str(i) for i in ids] if isinstance(ids, list) else [])
+
 
 @dataclass
 class Verdict:
@@ -200,7 +207,7 @@ class Verdict:
             fact_ids=list(data.get("fact_ids", [])),
             unknown_ids=list(data.get("unknown_ids", [])),
             next_action=data.get("next_action", ""),
-            drafts={a: Draft(**data[a]) for a in AUDIENCES if isinstance(data.get(a), dict)},
+            drafts={a: Draft.from_tool_input(data[a]) for a in AUDIENCES if isinstance(data.get(a), dict)},
             author=author,
             escalate_reason=str(data.get("escalate_reason") or "").strip(),
         )

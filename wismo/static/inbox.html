@@ -42,7 +42,8 @@ button.stat:hover { border-color: var(--faint); box-shadow: var(--shadow); }
 .taskcard { border-color: #fde68a; }
 ul.why { margin: 4px 0 0; padding-left: 18px; color: var(--ink-2); }
 .stat .n { font-size: 26px; font-weight: 650; letter-spacing: -.03em; line-height: 1.1; }
-.stat .l { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.stat .l { color: var(--ink-2); font-size: 13px; font-weight: 550; margin-top: 2px; }
+.stat .s { color: var(--muted); font-size: 11.5px; margin-top: 1px; }
 .stat.hot { border-color: #fecdd3; background: linear-gradient(180deg, var(--alert-soft), var(--panel)); }
 .stat.hot .n { color: var(--alert); }
 
@@ -99,6 +100,7 @@ ul.why { margin: 4px 0 0; padding-left: 18px; color: var(--ink-2); }
 .kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; margin-top: 12px; font-size: 13.5px; }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; }
+.kv dd.next { background: var(--accent-soft, #eef0ff); border-left: 3px solid var(--accent, #4f46e5); padding: 6px 10px; border-radius: 6px; font-weight: 550; }
 
 .steps { display: flex; margin: 16px 0 4px; }
 .step { flex: 1; position: relative; text-align: center; font-size: 11.5px; color: var(--faint); padding-top: 18px; line-height: 1.3; }
@@ -185,7 +187,7 @@ const ago = iso => { const s = (Date.now() - new Date(iso)) / 1000;
   return s < 60 ? "just now" : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : new Date(iso).toLocaleDateString(); };
 const clock = iso => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-const TABS = [["needs", "Needs you"], ["auto", "Auto-answered"], ["all", "All"]];
+const TABS = [["needs", "Needs you"], ["auto", "Auto-sent"], ["all", "All"]];
 const inTab = (i, t) => t === "all" || (t === "needs" ? i.needs_you || i.task_open : i.auto_reply);
 let data = { items: [], counts: {} }, tab = "needs", selected = null, lastDetail = "", dirty = false;
 
@@ -199,12 +201,13 @@ async function load() {
 
 function draw() {
   const c = data.counts;
+  const waiting = data.items.filter(i => inTab(i, "needs")).length;  // same number as the "Needs you" tab
   $("#stats").innerHTML = [
-    ["needs", c.needs_you, "Replies waiting for you", c.needs_you > 0],
-    ["needs", c.tasks_open, "Parcels to act on", false],
-    ["auto", c.auto, "Answered by the assistant", false],
-    ["all", c.by_you, "Sent by you", false],
-  ].map(([t, n, l, hot]) => `<button class="stat ${hot ? "hot" : ""}" data-tab="${t}"><div class="n">${n ?? 0}</div><div class="l">${l}</div></button>`).join("");
+    ["needs", waiting, "Waiting for you", `${c.needs_you ?? 0} ${c.needs_you === 1 ? "reply" : "replies"} to write · ${c.tasks_open ?? 0} parcel ${c.tasks_open === 1 ? "action" : "actions"}`, waiting > 0],
+    ["auto", c.auto, "Auto-sent by the assistant", "checked, no person needed", false],
+    ["all", c.by_you, "Sent by a person", "written or approved by you", false],
+    ["all", c.total, "All conversations", "since the desk started", false],
+  ].map(([t, n, l, sub, hot]) => `<button class="stat ${hot ? "hot" : ""}" data-tab="${t}"><div class="n">${n ?? 0}</div><div class="l">${l}</div><div class="s">${sub}</div></button>`).join("");
 
   $("#tabs").innerHTML = TABS.map(([k, label]) =>
     `<button class="${tab === k ? "on" : ""}" data-tab="${k}">${label}<span class="c">${data.items.filter(i => inTab(i, k)).length}</span></button>`).join("");
@@ -220,7 +223,7 @@ function draw() {
         <div class="msg">${esc(i.customer_message)}</div>
         <div class="sub">${i.shipment_id ? esc(i.shipment_id) + " · " : ""}${i.needs_you ? esc(i.why_you[0] || "Needs a reply") :
           i.task_open ? `Reply sent automatically · parcel task: ${esc(i.task.why[0] || i.task.title)}` :
-          i.state === "processing" ? "The assistant is working on it…" : i.auto_reply ? "Answered automatically" : "Reply sent by you"}</div>
+          i.state === "processing" ? "The assistant is working on it…" : i.auto_reply ? "Sent automatically" : "Reply sent by you"}</div>
       </div></div>`).join("")
     : tab === "needs" ? `<div class="empty"><div class="big">✓</div><b>All caught up</b>Nothing is waiting for you. New cases appear here the moment the assistant needs a person.</div>`
     : `<div class="empty"><b>Nothing here yet</b>Ask something in the <a href="/" target="_blank">customer chat</a>.</div>`;
@@ -237,7 +240,7 @@ function drawDetail() {
   lastDetail = key;
   if (!i) { $("#detail").innerHTML = `<div class="empty"><b>Select a conversation</b>Pick a case on the left to see what is happening and reply.</div>`; return; }
 
-  const why = i.needs_you ? `<div class="callout"><b>Why this needs you</b><ul>${i.why_you.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>`
+  const why = i.needs_you ? `<div class="callout"><b>Why a person is needed</b><ul>${i.why_you.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>`
     : i.state === "human_sent" ? `<div class="callout done"><b>Done</b>You replied to this customer.</div>` : "";
 
   const progress = i.progress.length ? `<div class="steps">${i.progress.map(s =>
@@ -258,7 +261,7 @@ function drawDetail() {
     ${i.data_note ? `<div class="muted" style="margin-top:4px">⚠ ${esc(i.data_note)}</div>` : ""}
     ${progress}
     <dl class="kv">${i.unknowns.length ? `<dt>Not known yet</dt><dd>${i.unknowns.map(esc).join("<br>")}</dd>` : ""}
-      ${i.next_step ? `<dt>Next step</dt><dd>${esc(i.next_step)}</dd>` : ""}</dl></div>`;
+      ${i.next_step ? `<dt>Next step</dt><dd class="next">${esc(i.next_step)}</dd>` : ""}</dl></div>`;
 
   const thread = `<div class="card"><h3>Conversation</h3><div class="thread">${i.conversation.map(m =>
     `<div class="bubble ${m.sender} ${m.sender === "customer" && i.customer_message.split("\n").includes(m.text) ? "this" : ""}">${esc(m.text)}<small>${m.sender === "customer" ? "Customer" : "Xindus"} · ${clock(m.at)}</small></div>`).join("")}</div></div>`;

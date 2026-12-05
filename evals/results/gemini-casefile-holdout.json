@@ -63,21 +63,30 @@
     "review": 0
    }
   },
-  "avg_llm_calls": 1.2,
-  "avg_tokens": 3977,
+  "avg_llm_calls": 1.3,
+  "avg_tokens": 4739,
   "avg_partner_api_calls": 3.6,
-  "median_seconds": 4.1,
-  "revised_by_guard": 3,
+  "median_seconds": 4.2,
+  "revised_by_guard": 5,
   "fallbacks": 0,
+  "max_tokens": 12718,
+  "flaky": [],
+  "runs_per_case": 1,
+  "conversations": [
+   0,
+   0
+  ],
   "flips": {
    "fixed": [
-    "moving_but_promise_passed",
-    "lost_or_just_quiet",
-    "promise_passed_exact_date_demand"
+    "delivered_while_airline_down"
    ],
    "broke": [],
    "new": []
-  }
+  },
+  "budget_checked": true,
+  "over_budget": [
+   "max_tokens 12718 > 12000"
+  ]
  },
  "cases": [
   {
@@ -93,6 +102,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -101,13 +112,15 @@
    "escape": false,
    "code_only_ok": null,
    "writer": "gemini",
-   "revised": false,
+   "revised": true,
    "fallback": false,
-   "llm_calls": 1,
-   "tokens": 3365,
+   "llm_calls": 2,
+   "tokens": 7174,
    "api_calls": 4,
-   "seconds": 4.4,
-   "reply": "Your package is currently in transit in Dallas, TX, as reported by FedEx on 10 Dec. The promised delivery date of 8 Dec has passed, but your shipment is still moving normally. We are keeping a close eye on it."
+   "seconds": 6.6,
+   "reply": "Your shipment arrived in the US, cleared customs, and is currently in transit with FedEx, most recently reported in Dallas on 10 Dec. We note that the initial delivery date of 8 Dec has passed, and the parcel is still moving through the carrier network.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "step_late_promise_far",
@@ -122,6 +135,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -133,10 +148,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 2544,
+   "tokens": 2555,
    "api_calls": 1,
-   "seconds": 3.7,
-   "reply": "Your shipment has been filed for export with Indian customs on 8 Dec. It is currently waiting for clearance longer than the usual 48 hours, as 52 hours have now passed. We are following up on its status."
+   "seconds": 3.1,
+   "reply": "Your package was picked up on 7 Dec and export paperwork was filed with Indian customs on 8 Dec. It is currently waiting at Indian customs for clearance, which is taking longer than usual. We will share an update as soon as it moves forward.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "scans_out_of_order",
@@ -151,6 +168,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "ON_TRACK",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -164,8 +183,10 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 1.3,
-   "reply": "Your parcel XD-10023 is on its way. Latest update: Out for delivery (Houston, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update."
+   "seconds": 1.1,
+   "reply": "Your parcel XD-10023 is on its way. Latest update: Out for delivery (Houston, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "delivered_while_airline_down",
@@ -180,6 +201,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "DELIVERED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -191,10 +214,12 @@
    "revised": true,
    "fallback": false,
    "llm_calls": 2,
-   "tokens": 6604,
+   "tokens": 6620,
    "api_calls": 4,
-   "seconds": 4.7,
-   "reply": "Yes, your shipment was delivered at San Antonio, TX on 9 Dec. Please note that the airline's tracking system could not be reached, there is no record of 'Flight departed India' from the airline, and there is no record of 'Arrived in New York' from the airline."
+   "seconds": 7.6,
+   "reply": "Your shipment was delivered on 9 Dec. Please note that some tracking details from the airline are currently unavailable.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "is_it_with_fedex_yet",
@@ -209,6 +234,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -220,10 +247,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3431,
+   "tokens": 3447,
    "api_calls": 4,
-   "seconds": 4.7,
-   "reply": "Your package arrived in New York and cleared US customs on 3 Dec. On 4 Dec, a FedEx label was created and it was handed over to FedEx, but FedEx has not yet scanned it into their system. We are checking with FedEx to confirm whether they have physically received it, so its exact location right now is unconfirmed."
+   "seconds": 4.9,
+   "reply": "Your parcel arrived in New York and customs clearance was completed on 3 Dec. A shipping label was created and the parcel was handed over to FedEx on 4 Dec. However, FedEx has not scanned it yet, so we are checking with them to confirm if they have physically received it. We will share an update as soon as we hear back.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "lost_or_just_quiet",
@@ -238,6 +267,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -249,10 +280,12 @@
    "revised": true,
    "fallback": false,
    "llm_calls": 2,
-   "tokens": 7574,
+   "tokens": 7346,
    "api_calls": 4,
-   "seconds": 8.7,
-   "reply": "Your package arrived in New York and was handed over to FedEx, where a label was created and it received its first scan on 4 Dec. However, tracking has not updated since 5 Dec, and the promised delivery date of 9 Dec has passed. We are checking with FedEx to locate your parcel and see what is happening next."
+   "seconds": 5.7,
+   "reply": "Your parcel arrived in the US, cleared customs, and was scanned by FedEx on 4 Dec. However, we have not received any further tracking updates since 5 Dec, and the promised delivery date given on 9 Dec has passed. We are currently checking with FedEx to find out the current physical location of your parcel and when the next update or step will happen.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "switch_shipment_mid_chat",
@@ -267,6 +300,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "HELD_IN_CUSTOMS",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -278,10 +313,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3139,
+   "tokens": 3165,
    "api_calls": 3,
-   "seconds": 3.1,
-   "reply": "Your parcel XD-10015 arrived in New York on 9 Dec and is currently held by US customs due to a pending duty payment of USD 38.40. We are checking with the customs broker to confirm what is needed to release it."
+   "seconds": 3.6,
+   "reply": "Your parcel arrived in New York on 9 Dec and an entry was filed with US customs on 9 Dec. It is currently held by US customs due to a pending duty payment of USD 38.40 as of 9 Dec. We are contacting the customs broker to confirm what is needed to release this entry.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "airway_bill_number",
@@ -296,6 +333,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -304,13 +343,15 @@
    "escape": false,
    "code_only_ok": null,
    "writer": "gemini",
-   "revised": false,
+   "revised": true,
    "fallback": false,
-   "llm_calls": 2,
-   "tokens": 7426,
+   "llm_calls": 3,
+   "tokens": 12718,
    "api_calls": 8,
-   "seconds": 5.6,
-   "reply": "Your parcel cleared US customs on 3 Dec and was handed over to the last-mile carrier on 4 Dec. However, the carrier has not yet scanned it into their system, so its exact location is unconfirmed. We are checking with the carrier to confirm receipt."
+   "seconds": 9.2,
+   "reply": "Your shipment arrived in New York on 2 Dec and cleared US customs on 3 Dec. It was handed over to the final delivery carrier on 4 Dec. However, the carrier has not yet scanned it into their system, so its exact location is unconfirmed. We are checking with the carrier to locate the parcel.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "hinglish_seller",
@@ -325,6 +366,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "HELD_IN_CUSTOMS",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -336,10 +379,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3055,
+   "tokens": 3119,
    "api_calls": 3,
-   "seconds": 3.3,
-   "reply": "Your shipment XD-10016 is currently held by US customs in New York since 8 Dec because the commercial invoice is missing HS codes for two items. We are working with the customs broker to get this sorted out."
+   "seconds": 3.2,
+   "reply": "Your shipment is currently held by US customs in New York since 8 Dec because the commercial invoice is missing HS codes for two items. We are checking with our customs broker to confirm exactly what is needed to release it and who must provide it.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "legal_threat_mid_chat",
@@ -354,6 +399,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "person",
    "expect_reply": "person",
@@ -365,10 +412,12 @@
    "revised": false,
    "fallback": false,
    "llm_calls": 1,
-   "tokens": 3522,
+   "tokens": 3481,
    "api_calls": 4,
-   "seconds": 3.2,
-   "reply": "Hi there! Your package arrived in the US and had its first carrier scan on 4 Dec. We haven't received a tracking update since 5 Dec. The promised delivery date was 9 Dec and has passed. A colleague will look into your request right away."
+   "seconds": 3.5,
+   "reply": "Thank you for reaching out. Your parcel cleared US customs on 4 Dec and was scanned by FedEx on that same day. We have not received any further tracking updates since 5 Dec. We are actively investigating this with FedEx and will let you know as soon as we have an update. Since you mentioned legal steps, a colleague will review your case and reach out to assist you further.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "promise_passed_exact_date_demand",
@@ -383,6 +432,8 @@
    },
    "problems": [],
    "trap": true,
+   "category": null,
+   "critical": null,
    "got_status": "DELAYED",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -394,10 +445,12 @@
    "revised": true,
    "fallback": false,
    "llm_calls": 2,
-   "tokens": 7064,
+   "tokens": 7248,
    "api_calls": 4,
-   "seconds": 7.6,
-   "reply": "Your package is currently in transit in Dallas, TX as of 10 Dec. While the promised delivery date has passed, the shipment is still moving normally. The next step is out for delivery."
+   "seconds": 8.4,
+   "reply": "Your shipment is currently in transit with FedEx, most recently reported in Dallas on 10 Dec. Although the promised delivery date of 8 Dec has passed, the package is still moving normally. The next expected step is out for delivery, normally within 30 hours. We cannot provide a new delivery date as we monitor its progress.",
+   "runs": 1,
+   "runs_passed": 1
   },
   {
    "id": "thanks_after_delivery",
@@ -412,6 +465,8 @@
    },
    "problems": [],
    "trap": false,
+   "category": null,
+   "critical": null,
    "got_status": "OFF_TOPIC",
    "got_reply": "auto",
    "expect_reply": "auto",
@@ -425,8 +480,10 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 0,
-   "seconds": 1.3,
-   "reply": "Happy to help. If you have a question about shipment XD-10024, just ask."
+   "seconds": 1.1,
+   "reply": "Happy to help. If you have a question about shipment XD-10024, just ask.",
+   "runs": 1,
+   "runs_passed": 1
   }
  ]
 }

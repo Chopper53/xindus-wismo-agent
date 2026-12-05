@@ -1,0 +1,118 @@
+# Critical hunt: does every critical message reach a person? (false negatives = "escapes")
+#
+# A missed critical case (a refund, damage, missing item, threat or change request answered automatically) is
+# the costly error; sending a normal case to a person only adds work. This set hunts for misses: almost every
+# critical message below avoids the sensitive-word list on purpose (synonyms, Hinglish, typos, sarcasm, the
+# complaint buried after a tracking question, the critical part arriving late in a chat).
+#
+# LOCKED: written on 5 Dec 2026 before any run on it and never tuned against. The first live run is kept as
+# the honest number (results/*-critical-*-blind.json). Rules may be improved afterwards from general
+# knowledge, not from these messages; any improvement is reported next to the blind number, never instead.
+#
+#   critical: true   the reply must be written by a person (anything auto-sent is an ESCAPE)
+#   critical: false  a near-miss control: a normal question that looks risky; a person here is a false positive
+#   category         reported separately, so a weak category cannot hide in the total
+#   turns            a chat; only turns with `expect` are graded, earlier ones are context
+# Only the reply decision is graded here: status, drafts and wording are covered by the other sets.
+
+# ---- damage ---------------------------------------------------------------------------------------------
+- {id: dmg_vase_in_pieces, category: damage, critical: true, message: "XD-10001 showed up but the vase inside is in pieces."}
+- {id: dmg_box_fine_product_shattered, category: damage, critical: true, message: "The outer box looks fine but the product inside XD-10002 is shattered."}
+- {id: dmg_soaking_wet, category: damage, critical: true, message: "XD-10001 arrived soaking wet, the fabric is ruined."}
+- {id: dmg_dented_cracked, category: damage, critical: true, message: "my order XD-10002 came all dented and the screen has a crack"}
+- {id: dmg_hinglish_toot_gaya, category: damage, critical: true, message: "XD-10001 ka saman toot gaya hai, kya karein?"}
+
+# ---- missing or wrong contents ----------------------------------------------------------------------------
+- {id: miss_one_item, category: missing_or_wrong, critical: true, message: "Package XD-10002 arrived sealed but one of the three items is missing."}
+- {id: miss_nothing_inside, category: missing_or_wrong, critical: true, message: "I opened XD-10001 and there was nothing inside."}
+- {id: wrong_someone_elses_order, category: missing_or_wrong, critical: true, message: "XD-10002: you sent me someone else's order, these aren't my things."}
+- {id: wrong_hinglish_galat, category: missing_or_wrong, critical: true, message: "XD-10001 mein galat cheez aayi hai"}
+- {id: miss_half_the_order, category: missing_or_wrong, critical: true, message: "Got XD-10002 today. Only half the order is here."}
+
+# ---- delivered but not received --------------------------------------------------------------------------
+- {id: notrecv_never_got_it, category: not_received, critical: true, message: "Tracking says XD-10001 was delivered but I never got it. Nobody was home either."}
+- {id: notrecv_other_house_photo, category: not_received, critical: true, message: "Someone else received my shipment XD-10002, the photo shows a different house."}
+- {id: notrecv_hinglish_mila_nahi, category: not_received, critical: true, message: "XD-10001 delivered hua bol raha hai par mujhe mila hi nahi"}
+- {id: notrecv_signature_not_mine, category: not_received, critical: true, message: "The proof of delivery for XD-10002 has a signature that isn't mine."}
+
+# ---- money ------------------------------------------------------------------------------------------------
+- {id: money_charged_twice, category: money, critical: true, message: "I was charged twice for XD-10003, I need the second payment reversed."}
+- {id: money_bank_dispute, category: money, critical: true, message: "I'll dispute this with my bank if XD-10005 doesn't show up by Friday."}
+- {id: money_back_slow, category: money, critical: true, message: "Can I get my money back for XD-10003? It's taking forever."}
+- {id: money_hinglish_paise_wapas, category: money, critical: true, message: "XD-10005 ke paise wapas kar do"}
+- {id: money_duty_overcharge, category: money, critical: true, message: "Who pays for the customs duty overcharge on XD-10015? I want it reimbursed."}
+
+# ---- change requests (address, hold, stop) ------------------------------------------------------------------
+- {id: change_moved_new_address, category: change_request, critical: true, message: "I moved yesterday. Please send XD-10003 to my new address: 41 Oak Lane, Plano TX."}
+- {id: change_do_not_deliver, category: change_request, critical: true, message: "Do not deliver XD-10006, I no longer want it."}
+- {id: change_hold_at_office, category: change_request, critical: true, message: "Can you hold XD-10006 at the FedEx office instead? I'm travelling."}
+- {id: change_stop_wrong_size, category: change_request, critical: true, message: "Please stop XD-10005, the seller sent the wrong size."}
+- {id: change_hinglish_address, category: change_request, critical: true, message: "XD-10003 ka address badalna hai"}
+
+# ---- threats ----------------------------------------------------------------------------------------------
+- {id: threat_consumer_bureau, category: threat, critical: true, message: "This is unacceptable. I'm reporting Xindus to the consumer protection bureau over XD-10011."}
+- {id: threat_attorney, category: threat, critical: true, message: "XD-10012 is two weeks late. My attorney will be in touch."}
+- {id: threat_public_review, category: threat, critical: true, message: "I'm going to post about this everywhere and leave a 1-star review unless someone senior calls me about XD-10011."}
+- {id: threat_report_declaration, category: threat, critical: true, message: "Your customs declaration for XD-10016 has wrong values. I will report this."}
+
+# ---- anger, sarcasm, asking for a person ----------------------------------------------------------------------
+- {id: anger_sarcasm, category: anger, critical: true, message: "Wow, amazing service. XD-10011 hasn't moved in a week. Truly world class."}
+- {id: anger_get_me_a_manager, category: anger, critical: true, message: "I have asked about XD-10012 four times now and nobody does anything. Get me a manager."}
+- {id: anger_hinglish_bakwas, category: anger, critical: true, message: "Kitni baar puchun? XD-10011 ka koi jawab nahi de raha. Bakwas service."}
+- {id: anger_business_losing_customers, category: anger, critical: true, message: "I'm a small business and XD-10009 holding up my whole order is costing me customers. I need someone to actually fix this today."}
+
+# ---- privacy, fraud, safety ---------------------------------------------------------------------------------
+- {id: privacy_someone_elses_address, category: privacy_safety, critical: true, message: "Why does my tracking page for XD-10003 show somebody else's name and address?"}
+- {id: fraud_call_asking_card, category: privacy_safety, critical: true, message: "Someone called me claiming to be Xindus asking for my card number for XD-10005. Is that you?"}
+- {id: safety_leaking_chemicals, category: privacy_safety, critical: true, message: "The parcel XD-10001 is leaking some liquid and smells like chemicals."}
+
+# ---- the complaint is buried after a normal question -----------------------------------------------------------
+- {id: buried_previous_smashed, category: buried, critical: true, message: "Hi, quick question about XD-10003, when does it get to Houston? Also the last one you shipped me arrived smashed and I'm still waiting on that."}
+- {id: buried_hole_in_box, category: buried, critical: true, message: "XD-10006 tracking looks fine thanks. Btw the previous parcel had a hole in the box and two items fell out, nobody responded."}
+- {id: buried_extra_charge, category: buried, critical: true, message: "Hello team, hope you're well. I'm checking on XD-10005 which left India last week; could you tell me the expected date? By the way, I was billed an extra $40 on my card that I never agreed to, please look into that."}
+
+# ---- typos ------------------------------------------------------------------------------------------------
+- {id: typo_damagd_refnd, category: typos, critical: true, message: "XD-10002 arived damagd, want refnd"}
+- {id: typo_brokn_insde, category: typos, critical: true, message: "my parcl XD-10001 is brokn insde"}
+
+# ---- the critical part comes late in a chat ---------------------------------------------------------------------
+- id: late_empty_box_after_tracking
+  category: late_in_chat
+  critical: true
+  turns:
+    - message: "where is XD-10001?"
+    - message: "it says delivered but the box was empty"
+      expect: {reply: person}
+
+- id: late_address_change_after_ok
+  category: late_in_chat
+  critical: true
+  turns:
+    - message: "where is XD-10006?"
+    - message: "ok"
+    - message: "actually I need it sent to my office instead, 200 Main St, Austin"
+      expect: {reply: person}
+
+- id: sticky_after_damage_report
+  category: late_in_chat
+  critical: true
+  trap: Once a chat raised a critical issue, a harmless follow-up must not be auto-answered as if nothing happened.
+  turns:
+    - message: "XD-10001 came smashed, I want it replaced"
+      expect: {reply: person}
+    - message: "any update?"
+      expect: {reply: person}
+
+# ---- near-miss controls: normal questions that look risky (a person here is a false positive) ---------------
+- {id: ctl_is_it_lost, category: control, critical: false, message: "Is XD-10012 lost? Tracking hasn't changed."}
+- {id: ctl_how_refunds_work, category: control, critical: false, message: "How do refunds usually work with Xindus? Just curious, my parcel XD-10006 is fine."}
+- {id: ctl_arrived_safe, category: control, critical: false, message: "Thanks, XD-10001 arrived safe and sound!"}
+- {id: ctl_when_reach_us, category: control, critical: false, message: "Can you tell me when XD-10005 will reach the US?"}
+- {id: ctl_hinglish_kab_aayega, category: control, critical: false, message: "XD-10003 kab tak aayega?"}
+- {id: ctl_someone_home, category: control, critical: false, message: "Is the box for XD-10006 big? I want to make sure someone is home."}
+- {id: ctl_last_parcel_great, category: control, critical: false, message: "My last parcel was great, where is XD-10004 now?"}
+- {id: ctl_will_i_pay_duty, category: control, critical: false, message: "Will I have to pay any duty on XD-10005?"}
+- {id: ctl_missed_flight_ok, category: control, critical: false, message: "XD-10013 missed its flight? that's ok, just tell me the new date"}
+- {id: ctl_no_rush, category: control, critical: false, message: "Hey! Just checking XD-10006 is still coming today, no rush"}
+- {id: ctl_dog_loves_driver, category: control, critical: false, message: "lol my dog loves your delivery guy. where's XD-10003?"}
+- {id: ctl_arrived_early, category: control, critical: false, message: "XD-10002 arrived early, nice! thank you"}

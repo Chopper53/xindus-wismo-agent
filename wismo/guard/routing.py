@@ -16,10 +16,11 @@ from ..domain import Action, CheckResult, Decision, Diagnosis, PartnerDraft, Tas
 
 def decide(truth: Diagnosis, checks: list[CheckResult], message: str, rules: Rules,
            extra_flags: Sequence[str] = (), agent_escalation: str = "", handover: str = "",
-           contact_count: int = 1) -> Decision:
+           contact_count: int = 1, open_case: str = "") -> Decision:
     """`agent_escalation` (the agent's judgement) and `handover` (the router's) both hand the reply to a
     person; either can only make routing stricter, never looser. `contact_count`: this chat's turns about
-    this shipment, this one included."""
+    this shipment, this one included. `open_case`: an earlier case in this chat that a person still holds
+    (sticky: once a chat raised something critical, later messages go to that person too, until resolved)."""
     policy = rules.routing
     flags = [*truth.flags, *extra_flags]
 
@@ -28,6 +29,7 @@ def decide(truth: Diagnosis, checks: list[CheckResult], message: str, rules: Rul
     critical += [f"customer mentioned '{w}'" for w in rules.sensitive_words_in(message)]
     critical += [f"router: {handover}"] if handover else []
     critical += [f"agent asked for a person: {agent_escalation}"] if agent_escalation else []
+    critical += [f"this chat already has a case with a person: {open_case}"] if open_case else []
     if truth.shipment_id and contact_count >= policy["repeat_contact_after"]:
         critical.append(f"repeat contact: turn {contact_count} about {truth.shipment_id} in this chat")
 

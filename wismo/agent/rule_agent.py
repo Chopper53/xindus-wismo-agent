@@ -76,6 +76,13 @@ class _Templates:
         d, k, out = self.d, self.key, _Draft()
         sid, reason = d.shipment_id, d.bottleneck.reason if d.bottleneck else ""
 
+        if d.status is Status.NO_REFERENCE and malformed and malformed.isdigit():  # a bare number: ask, never assume
+            out.say(f"Did you mean XD-{malformed}? Xindus numbers start with XD- (for example XD-12345). "
+                    "Please send it with the XD- prefix, or your 12-digit FedEx tracking number."
+                    if len(malformed) == 5 else
+                    f"I couldn't match {malformed} to a shipment. Xindus numbers are XD- followed by 5 digits "
+                    "(for example XD-12345), and FedEx tracking numbers have 12 digits. Could you check it?", "U1")
+            return out.build()
         if d.status is Status.NO_REFERENCE and malformed:  # never guess the closest match
             out.say(f"{malformed} doesn't look complete: Xindus numbers are XD- followed by 5 digits "
                     "(for example XD-12345). Could you check it, or send your 12-digit FedEx tracking number?", "U1")

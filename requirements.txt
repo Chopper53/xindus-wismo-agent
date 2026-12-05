@@ -1,5 +1,6 @@
 anthropic>=2.17
 google-genai>=3.7
+httpx>=0.27  # Gemini call timeouts (also a google-genai dependency)
 langfuse>=5.3
 PyYAML>=6.0
 pytest>=8.0

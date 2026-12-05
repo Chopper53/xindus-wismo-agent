@@ -199,3 +199,29 @@ def test_asking_if_a_parcel_is_lost_is_not_a_claim_that_it_is():
     assert RULES.sensitive_words_in("Is XD-10012 lost? Tracking hasn't changed.") == []
     assert RULES.sensitive_words_in("My parcel is lost.") == ["lost"]
     assert RULES.sensitive_words_in("Is it lost? I want a refund.") == ["refund"]
+
+
+def test_sticky_open_case_keeps_the_chat_with_a_person():
+    from wismo.pipeline import Pipeline
+    pipe = Pipeline(offline=True)
+    assert pipe.handle("any update on XD-10006?").decision.action.value == "AUTO_SEND"
+    held = pipe.handle("any update on XD-10006?", open_case="case abc (XD-10006 came smashed)")
+    assert held.decision.action.value == "ESCALATE"
+    assert any("already has a case with a person" in r for r in held.decision.reasons)
+
+
+def test_sensitive_words_match_word_forms_but_not_inside_other_words():
+    from wismo.config import Rules
+    rules = Rules.load()
+    assert rules.sensitive_words_in("How do refunds work?") == ["refund"]
+    assert "sue" not in rules.sensitive_words_in("I love the suede jacket")
+    assert rules.sensitive_words_in("Is it lost?") == []           # worry asked, not stated
+    assert "paise wapas" in rules.sensitive_words_in("XD-10005 ke paise wapas kar do")
+
+
+def test_jev_problem_detector_hands_over():
+    from wismo.router import Intent, Route, decide_path
+    r = decide_path(Route(intent=Intent.TRACKING, confidence=0.9, about_parcel=1, problem=0.8, source="jev"), "x")
+    assert r.handover.startswith("customer reports a problem")
+    calm = decide_path(Route(intent=Intent.TRACKING, confidence=0.9, about_parcel=1, problem=0.1, source="jev"), "x")
+    assert not calm.handover

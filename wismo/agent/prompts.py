@@ -7,7 +7,7 @@ from datetime import datetime
 from ..partners import extract_references
 
 HISTORY_TURNS = 6  # earlier chat turns the agent sees
-PROMPT_VERSION = "2026-12-06.casefile-v6.2"  # sent to Langfuse with every call
+PROMPT_VERSION = "2026-12-06.casefile-v6.3"  # sent to Langfuse with every call
 
 ROLE = """\
 You are Xindus's shipment-status agent. Customers, Indian sellers and logistics partners ask
@@ -74,10 +74,11 @@ The three drafts:
   (contact_reference) and asking exactly the diagnosis "partner_ask". If the diagnosis has no
   contact, leave partner.text empty and partner.cited_ids empty.
 
-escalate_reason: leave it empty unless a person must take over (an angry or threatening customer,
-a bank dispute, a request that is not about shipment status). Impatience or demanding an exact date is not a
-reason: answer with what is known and what happens next. Still write all the drafts; a
-colleague will use them.
+escalate_reason: leave it empty unless a person must take over (an angry, sarcastic or threatening customer,
+a bank dispute, a request that is not about shipment status, or a problem with ANY order, including an earlier
+one: damage, missing or wrong items, not received although delivered, a charge, a privacy or
+safety worry). Impatience or demanding an exact date is not a reason: answer with what is known and
+what happens next. Still write all the drafts; a colleague will use them.
 """
 
 SYSTEM_PROMPTS = {"casefile": ROLE + CASEFILE_STEPS + "\n" + RULES, "explore": ROLE + EXPLORE_STEPS + "\n" + RULES}

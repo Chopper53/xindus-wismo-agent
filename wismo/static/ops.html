@@ -409,11 +409,11 @@ function drawDetail() {
     <div class="journey">${(r.status === "OFF_TOPIC" ? [] : r.journey || []).map(j => `<div class="jstep ${j.done ? "done" : ""} ${j.current ? "current" : ""}">${esc(j.label)}${j.date ? `<div class="faint">${esc(j.date)}</div>` : ""}</div>`).join("")}</div>
     <div class="stats">
       <div class="card stat"><div class="k">Decision</div><div class="v">${esc((r.decision?.action || "").replace("_", " "))}</div></div>
-      <div class="card stat"><div class="k">Guard checks</div><div class="v" style="color:${passed === r.checks?.length ? "inherit" : "var(--alert)"}">${passed} / ${r.checks?.length}</div></div>
-      <div class="card stat"><div class="k">LLM calls · tokens</div><div class="v">${llm.length} · ${tokens.toLocaleString()}</div></div>
-      <div class="card stat"><div class="k">Total time</div><div class="v">${ms((r.flow || []).reduce((a, s) => a + (s.ms || 0), 0))}</div></div>
+      <div class="card stat"><div class="k">Safety checks</div><div class="v" style="color:${passed === r.checks?.length ? "inherit" : "var(--alert)"}">${passed} / ${r.checks?.length} passed</div></div>
+      <div class="card stat"><div class="k">AI usage</div><div class="v">${llm.length ? `${llm.length} call${llm.length > 1 ? "s" : ""} · ${tokens.toLocaleString()} tokens` : "none: code only"}</div></div>
+      <div class="card stat"><div class="k">Time to decision</div><div class="v">${ms((r.flow || []).reduce((a, s) => a + (s.ms || 0), 0))}</div></div>
     </div>
-    <div class="tabs" id="tabs">${[["flow", "Full flow"], ["replies", "Replies"], ["evidence", "Evidence"], ["checks", "Guard checks"]]
+    <div class="tabs" id="tabs">${[["flow", "Full flow"], ["replies", "Replies"], ["evidence", "Evidence"], ["checks", "Safety checks"]]
       .map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${l}</button>`).join("")}</div>
     <div id="tabbody">${({ flow: flowTab, replies: repliesTab, evidence: evidenceTab, checks: checksTab })[tab](c, r)}</div>
   </div>`;
@@ -689,16 +689,27 @@ const EVAL_Q = {
 };
 const QSHORT = { diagnosis: "Diag", grounded: "Grnd", honest: "Hnst", answer: "Ans", drafts: "Drft", handling: "Hand" };
 let evals = { runs: [], cases: [] }, runIdx = 0;
-const RUN_LABEL = r => `${r.summary.agent === "rules" ? "Rule-based" : r.summary.agent[0].toUpperCase() + r.summary.agent.slice(1)} · ${r.summary.mode}${r.file.includes("subset") ? " (subset)" : ""} · ${r.summary.cases} cases`;
+// Which set a saved run belongs to, read from its file name (evals/run_evals.py --set ...), in display order.
+const RUN_SETS = [["-holdout-blind", "blind cases, first run"], ["-holdout", "blind cases"],
+  ["-conversations-blind", "conversations, first run"], ["-conversations", "conversations"],
+  ["-variants", "reworded variants"], ["-subset", "subset"], ["", "main cases"]];
+const runSet = r => RUN_SETS.findIndex(([k]) => r.file.replace(".json", "").includes(k) && (k || !RUN_SETS.slice(0, -1).some(([x]) => r.file.includes(x))));
+const RUN_LABEL = r => `${r.summary.agent === "rules" ? "Offline templates" : r.summary.agent[0].toUpperCase() + r.summary.agent.slice(1)} · ${RUN_SETS[runSet(r)][1]}${r.summary.mode === "explore" ? " (explore mode)" : ""} · ${r.summary.cases}`;
+const RUN_ORDER = r => (r.summary.agent === "rules" ? 100 : 0) + [1, 2, 3, 4, 5, 6, 0][runSet(r)]
+  + (r.file.includes("-critical") ? 10 + (r.file.includes("keywords") ? 1 : 0) + (r.file.includes("blind") ? 0 : 0.5) : 0);
+// Critical hunt runs: which layers were on, and whether this is the locked first run.
+const HUNT_LABEL = r => `Critical hunt · ${r.summary.agent === "rules" ? (r.file.includes("-jev") ? "Jev only (AI off)" : "keywords only")
+  : r.file.includes("-keywords") ? "Gemini only (Jev off)" : "full system"}${r.file.includes("blind") ? ", first run" : ""} · ${r.summary.cases}`;
 
 async function loadEvals() {
   evals = await (await fetch("/api/evals")).json();
+  evals.runs.sort((x, y) => RUN_ORDER(x) - RUN_ORDER(y));  // live main set first, then blind sets, then offline
   runIdx = Math.max(0, evals.runs.findIndex(r => r.file === "gemini-casefile.json"));
   drawEvals();
 }
 function drawEvals() {
   if (!evals.runs.length) return;
-  $("#runs").innerHTML = evals.runs.map((r, i) => `<button data-run="${i}" class="${i === runIdx ? "on" : ""}">${esc(RUN_LABEL(r))}</button>`).join("");
+  $("#runs").innerHTML = evals.runs.map((r, i) => `<button data-run="${i}" class="${i === runIdx ? "on" : ""}">${esc(r.file.includes("-critical") ? HUNT_LABEL(r) : RUN_LABEL(r))}</button>`).join("");
   const run = evals.runs[runIdx], S = run.summary, n = S.cases;
   const kpi = (k, v, bad) => `<div class="card stat"><div class="k">${k}</div><div class="v" style="${bad ? "color:var(--alert)" : ""}">${v}</div></div>`;
   if (!S.questions) {  // a run saved before the six-question scorer
@@ -714,9 +725,23 @@ function drawEvals() {
   const questions = `<div class="card"><div class="section-title">The six questions every reply is graded on</div>
     <table class="etable">${Object.entries(EVAL_Q).map(([k, [name, brief]]) => { const [a, b] = S.questions[k];
       return `<tr><td><b>${esc(name)}</b><div class="small muted">${esc(brief)}</div></td><td class="r">${a === b ? pill(`${a}/${b}`, "accent") : pill(`${a}/${b}`, "alert")}</td></tr>`; }).join("")}</table></div>`;
-  $("#evalbody").innerHTML = kpis + questions + compareCard() + caseTable(run);
+  $("#evalbody").innerHTML = (S.hunt ? huntCard(S.hunt) : kpis + questions) + compareCard() + caseTable(run);
 }
 $("#runs").onclick = e => { const b = e.target.closest("[data-run]"); if (b) { runIdx = +b.dataset.run; drawEvals(); } };
+
+function huntCard(h) {   // critical hunt: misses (false negatives) first, then false positives on the controls
+  const [k, n] = h.reached_person, [fk, fn] = h.false_positives;
+  const kpi = (label, v, bad) => `<div class="card stat"><div class="k">${label}</div><div class="v" style="${bad ? "color:var(--alert)" : ""}">${v}</div></div>`;
+  const cats = Object.entries(h.by_category).map(([c, [a, b]]) =>
+    `<tr><td>${esc(c.replaceAll("_", " "))}</td><td class="r">${a === b ? pill(`${a}/${b}`, "accent") : pill(`${a}/${b}`, "alert")}</td></tr>`).join("");
+  return `<div class="ekpis">${kpi("Critical → a person", `${k}/${n}`, k < n)}${kpi("Missed (escapes)", n - k, n > k)}
+      ${kpi("Controls sent to a person", `${fk}/${fn}`)}</div>
+    <div class="card"><div class="section-title">Critical messages that reached a person, by category</div>
+      <p class="small muted">Written to dodge the keyword list: synonyms, Hinglish, typos, sarcasm, a complaint buried after a
+      question, the critical part late in a chat. A miss is the costly error; a control sent to a person only adds work.</p>
+      <table class="etable">${cats}</table>
+      ${h.missed.length ? `<p class="small" style="margin-top:8px"><b>Missed:</b> ${h.missed.map(esc).join(", ")}</p>` : ""}</div>`;
+}
 
 function compareCard() {
   const full = evals.runs.find(r => r.file === "gemini-casefile.json"), sub = evals.runs.find(r => r.file === "gemini-explore-subset.json");

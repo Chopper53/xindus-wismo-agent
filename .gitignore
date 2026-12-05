@@ -8,3 +8,9 @@ data/wismo.db
 .ruff_cache/
 .claude/
 .DS_Store
+
+# demo video tooling and renders (large)
+demo_video/.venv/
+demo_video/models/
+demo_video/out/
+demo_video/work/
