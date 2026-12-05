@@ -18,6 +18,8 @@ echo "GEMINI_API_KEY=..." > .env && python -m wismo.web      # or with no key at
 Everything else (the Jev router, Langfuse tracing) is optional and switches itself off without a key.
 No Google key? `GEMINI_VIA=openrouter` reaches the same Gemini models with the OpenRouter key.
 
+<p align="center"><img src="docs/diagrams/1-at-a-glance.svg" alt="At a glance: customer, the agent in three steps, partners asked, and the three outcomes" width="100%"></p>
+
 A chat agent that answers "where is my shipment?" for a cross-border parcel (India → New York → FedEx
 last mile). A **router** first decides what the message is: small talk and nonsense get a fixed reply,
 abuse and change requests go to a person, and shipment questions go on. Code then gathers data from four simulated partners and works out what is really going on. The
@@ -30,38 +32,9 @@ Two principles shape it: **the LLM only where code can't do the job** (wrong or 
 reply goes out on its own unless the case is critical; a parcel that needs chasing becomes an ops task
 that never holds the reply back).
 
-```
-customer message + earlier chat turns
-      │
-      ▼
-┌──────────────────┐  TypeSafe Jev: three typed questions (intent, about a parcel?, asks more than
-│                  │  where/when?) → Pydantic-validated
-│ 0. Router        │  small talk / off-topic / gibberish ──▶ fixed reply (no API, no LLM), done
-│    ~0.5 s, $0.00002│  abuse / change request ──▶ continue, then a person takes over
-└────────┬─────────┘  unsure or Jev down ──▶ continue (the careful path)
-         ▼
-┌──────────────────┐  each partner API called once   ┌───────────────────────────────────────┐
-│ 1. Case file     │ ──────────────────────────────▶ │ Xindus · airline · US customs broker · │
-│    plain code    │ ◀────────────────────────────── │ FedEx (own number, codes, time zone)   │
-│                  │  rules: status, bottleneck, facts F1.., unknowns U1..                    │
-└────────┬─────────┘                                  └───────────────────────────────────────┘
-         ▼
-┌──────────────────┐  template (no LLM) when: no such number · incomplete number · no number ·
-│ 2. Writer        │  plain status with no risk flag and nothing else asked (Jev)
-│  template or LLM │  otherwise the LLM agent reads the case file, decides, writes 3 drafts citing
-│                  │  F/U ids (usually 1 call). Code already tidies "xd 10006" and "7712 1134 5677".
-└────────┬─────────┘
-         │ submit_verdict ──▶ guard review ──▶ sent back once with exact problems, if any
-         ▼
-┌──────────────────┐  13 checks, four plain questions:
-│ 3. Guard         │  grounded? (status, citations, dates, every claimed step confirmed) · honest about
-│                  │  unknowns? · no promises? · complete and clear? (drafts, plain words, length)
-└────────┬─────────┘
-         ▼
-┌──────────────────┐  reply: AUTO_SEND unless critical → ESCALATE (a person writes it)
-│ 4. Routing       │  parcel: task none · auto (routine partner chase, sent) · person (someone acts)
-└──────────────────┘  policy in config/rules.yaml; the agent can ask for a person, never loosen it
-```
+<p align="center"><img src="docs/diagrams/3-message-journey.svg" alt="One message, step by step: router, case file, writer, guard, routing, with the fixed-reply and template shortcuts" width="100%"></p>
+
+<p align="center"><img src="docs/diagrams/2-architecture.svg" alt="Technical architecture: channels, web server, desk and store, the five pipeline steps, outside services" width="100%"></p>
 
 ## Run it
 
@@ -119,6 +92,7 @@ Dependencies point one way: `domain` ← `partners` ← `diagnosis` ← `agent` 
 | `evals/` | 34 main + 12 blind cases, 7 blind conversations, 103 code-made rewordings; scoring, budgets, 95% ranges, flip report, saved results |
 | `tests/` | Pins every scenario's diagnosis; breaks each guard rule on purpose; both agent modes; outages; restarts |
 | `Dockerfile`, `.github/workflows/ci.yml` | One-command demo image; ruff + mypy + tests + offline evals (with flip report) on every push |
+| `docs/diagrams/`, `scripts/make_diagrams.py` | The diagrams in this README, drawn by a script (`python scripts/make_diagrams.py`) |
 | `pyproject.toml`, `requirements-dev.txt` | Lint and type-check settings; the tools CI installs |
 
 ## Auditing a case
@@ -129,7 +103,7 @@ Every customer message becomes one case, and the technical portal (`/ops/tech`) 
 2. **Router**: the exact request sent to Jev, its raw answer, the validated decision (intent, confidence, probabilities, cost) and the path code picked from it
 3. **Code builds the case file**: each partner API request (endpoint, reference, time zone) and its raw response
 4. **Agent**: every LLM call with exactly what was sent and received and its tokens and latency; under each, the tools it asked for; every `submit_verdict` and whether the guard accepted it or sent it back
-5. **Final checks**: the 12 checks
+5. **Final checks**: the 13 checks
 6. **Routing**: auto-send / review / escalate, and why
 7. **Reply**: what the customer actually got
 
@@ -205,7 +179,7 @@ writes the replies and the case goes to a person (`AGENT_FALLBACK`).
   conversation, the suggested reply to edit and send, and the partner message to approve. No codes, tokens
   or model names; one link opens the same case in the technical portal.
 - **Technical portal (`/ops/tech`)**: everything behind a case: the router's answer, each partner API call,
-  each LLM call sent and received, the 12 checks, routing reasons and the Langfuse trace, plus Scenarios,
+  each LLM call sent and received, the 13 checks, routing reasons and the Langfuse trace, plus Scenarios,
   Partner APIs and Evals.
 
 ## Design choices
@@ -245,6 +219,8 @@ customs holds, conflicts, partner outages, unconfirmed handovers and severe dela
 approves the partner message and marks the task done. Human load is measured on every eval run (target
 under 10% of replies), next to escapes (must stay 0).
 
+<p align="center"><img src="docs/diagrams/4-who-replies-who-acts.svg" alt="Who replies and who acts on the parcel: critical signals for the reply, flags for the parcel task" width="100%"></p>
+
 **5b. Unknown partner codes are never dropped.** A code no adapter knows (FedEx `RS`, returned to shipper)
 used to vanish, and the parcel looked "on its way". It is now kept as a fact, raised as an unknown with the
 `UNKNOWN_EVENT` flag, sets the status to `NEEDS_VERIFICATION` if it is the latest news, and always goes to
@@ -270,6 +246,8 @@ and the result is flagged `AGENT_FALLBACK` so a human looks at it. If Langfuse i
 and the enquiry is still answered. If the server restarts, a case cut off mid-way goes to a person.
 
 ## How the evals work
+
+<p align="center"><img src="docs/diagrams/5-quality-loop.svg" alt="How quality is kept: eval sets, script grading, CI, live traces, people audit, fix and grow" width="100%"></p>
 
 `evals/cases.yaml` holds 34 customer messages, each with the answer a person expects. `evals/run_evals.py`
 sends each one through the real pipeline and a **plain script grades the result: no LLM and no router
