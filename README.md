@@ -3,7 +3,7 @@
 **Demo (6 min, narrated):** live chats from the customer's side, the support inbox, the technical view and the
 evals, including the false-negative hunt (sarcasm, Hinglish and a follow-up all reaching a person, from 2:57).
 
-https://github.com/user-attachments/assets/1831115f-dc97-47b8-bb09-8233df79fb73
+https://github.com/user-attachments/assets/1482cc6f-3682-4128-923e-29d0157a2b46
 
 **In one minute.** A customer asks where their parcel is. Plain code asks four partners, rebuilds one
 timeline and decides what is true (status, bottleneck, what we don't know). An LLM only *words* the answer,
@@ -363,8 +363,7 @@ miss was Gemini sending a misspelt field (`cited_cited_ids`) that crashed into t
 now ignored and a draft without citations is sent back to be fixed.
 
 **What 44 / 44 does and doesn't prove.** With 44 cases the true miss rate could still be up to 8% (95% range).
-The honest next step is more cases, not more decimals: grow to 150–200 from real Xindus tickets, keep a
-development set to fix against and a locked set to report, and add every production miss as a new case.
+More cases would narrow that range: 150–200 real tickets would bring the upper bound down to about 2–3%.
 
 ## Results
 
@@ -456,33 +455,16 @@ Offline (rule-based agent, no API keys, run in CI): 30/30 tuned and 11/11 blind 
 `tests/` (138 tests) pins every scenario's diagnosis, breaks each guard rule on purpose, scripts both agent
 modes with a fake LLM, and simulates a Langfuse outage and a server restart.
 
-## Scorecard (self-review)
+## Features that could be added
 
-Self-scored, so read it next to the independent review in `docs/external_review.md`: ChatGPT scored an
-earlier version 7.4 / 10 (judgement 8.5, safety 7, simplicity 6) before the fixes listed there.
+This is a proof of concept for the task as set. Features it could grow into:
 
-| Area | Score | Why |
-|---|---|---|
-| Diagnosis (plain code, F/U evidence) | 9 | Deterministic, time-zone aware, every scenario pinned by a test; unknown partner codes are kept and flagged |
-| LLM use | 8.5 | The LLM only where code can't answer (0.6 calls per message on the main set, 1.2 on the blind set). Without Jev, every message takes the careful LLM path |
-| Guard and routing | 9 | 13 checks in 4 plain questions, against independent ground truth (claims checked against the timeline); reply and parcel decided separately; the agent can only make routing stricter |
-| Evals | 8.5 | 34 tuned + 12 blind cases, 7 blind multi-turn chats, every case re-worded by code; six questions graded by a script; repeats, cost budgets, 95% ranges, flip report. Still all synthetic: no real Xindus tickets yet |
-| Observability | 9 | One Langfuse trace per case with every call's input and output, prompt version and scores; full flow in the ops console |
-| Robustness | 9 | Typed router; template fallback; bounded Gemini calls (timeout, retries, deadline); partner timeouts, unknown codes, Langfuse outages and restarts handled; partner APIs are simulated |
-| Ops experience | 9 | Plain-language inbox with reply and parcel-task cards; a full technical portal; one click between them |
-| Code organisation | 8.5 | Five-step pipeline, one method each; desk / JSON / HTTP split; typed tasks and states; ruff + mypy clean in CI. `ops.html` is still one large file |
-
-## What next
-
-- **Real integrations.** Swap `PartnerNetwork` for the real Xindus, airline (Cargo-IMP/IATA), broker and
-  FedEx Track APIs. The adapters and everything downstream stay the same.
-- **Learn the rules from data.** Replace hand-set `typical_hours` / `max_hours` with percentiles per lane,
-  airline and season from historical shipments.
-- **Proactive alerts.** Run the diagnosis on every live shipment hourly and message the seller *before* the
-  customer asks.
-- **Close the loop with partners.** Send the approved partner drafts, parse the replies, and attach them as
-  new evidence.
-- **Auth on `/ops`** and a job queue in front of the agent before real traffic.
-- **Grow the eval set from production.** Every human edit to a reviewed draft becomes a new eval case;
-  track the auto-send rate and escape rate per release in Langfuse.
-- **Multilingual replies** (Hindi for sellers), and a WhatsApp Business API front end.
+- **Real partner APIs.** Swap the simulated `PartnerNetwork` for the real Xindus, airline (Cargo-IMP/IATA),
+  customs broker and FedEx Track APIs; everything downstream stays the same.
+- **Proactive alerts.** Run the diagnosis on every live shipment and message the customer *before* they ask.
+- **Partner follow-ups.** Send the approved partner drafts, read the replies and add them as new evidence.
+- **Delay rules learned from data.** Expected hours per lane, airline and season from past shipments instead of
+  hand-set numbers.
+- **More channels and languages.** WhatsApp Business and email front ends; Hindi and Hinglish replies.
+- **Login on the ops console** and a job queue in front of the agent.
+- **Evals from real tickets.** Every edit a person makes to a draft becomes a new test case.

@@ -474,12 +474,15 @@ def build() -> None:
     mix = "".join(f"[a{i}]" for i in range(n)) + f"amix=inputs={n}:normalize=0,volume=1.0[aout]"
     (WORK / "captions.srt").write_text(captions(
         [{**r, "start": r["start"] - first} for r in data["timeline"]], durations))
-    style = ("FontName=Helvetica Neue,FontSize=13,PrimaryColour=&H00FFFFFF,BackColour=&H26101828,"
-             "BorderStyle=4,Outline=8,Shadow=0,MarginV=18,Alignment=2")
+    # Captions live in their own dark band under the app (1920x1080 app + 120 px band), so they never cover
+    # the UI and always sit centred. SRT is laid out on a 384x288 canvas scaled to the frame: the band is the
+    # bottom ~29 units, so a 10-unit font with MarginV=9 sits in its middle.
+    style = ("FontName=Helvetica Neue,FontSize=10,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
+             "BorderStyle=1,Outline=0,Shadow=0,MarginV=9,MarginL=10,MarginR=10,Alignment=2,WrapStyle=2")
     out = OUT / "xindus_wismo_demo.mp4"
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(WORK / "frames.txt"),
            *inputs, "-filter_complex",
-           ";".join(filters) + ";" + mix + f";[0:v]fps=30,scale=1920:1080:flags=lanczos,format=yuv420p,"
+           ";".join(filters) + ";" + mix + f";[0:v]fps=30,scale=1920:1080:flags=lanczos,pad=1920:1200:0:0:color=0x0f172a,format=yuv420p,"
            f"subtitles='{WORK / 'captions.srt'}':force_style='{style}'[vout]",
            "-map", "[vout]", "-map", "[aout]", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(out)]
