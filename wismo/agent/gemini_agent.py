@@ -93,6 +93,7 @@ class GeminiAgent:
             client = OpenRouterGemini()
         self.client = client or genai.Client(api_key=os.environ["GEMINI_API_KEY"])
         self.model = getattr(getattr(self.client, "models", None), "model", None) or GEMINI_MODEL  # for traces
+        self.served: set[str] = set()  # model versions that actually answered (Google may serve a newer one)
         self.mode, self.config = mode, make_config(mode)
 
     def run(self, message: str, investigation: Investigation, reference: str | None = None,
@@ -153,6 +154,8 @@ class GeminiAgent:
                                  model_parameters={"temperature": TEMPERATURE},
                                  metadata={"mode": self.mode, "prompt_version": PROMPT_VERSION}) as generation:
             response = self._generate(contents)
+            if getattr(response, "model_version", None):
+                self.served.add(response.model_version)
             usage = response.usage_metadata
             tokens = {"input": (usage.prompt_token_count or 0) if usage else 0,
                       "output": (usage.candidates_token_count or 0) if usage else 0}
@@ -178,7 +181,7 @@ class GeminiAgent:
             timeout_ms = int(min(ATTEMPT_TIMEOUT_S, remaining) * 1000)
             config = self.config.model_copy(update={"http_options": types.HttpOptions(timeout=timeout_ms)})
             try:
-                return self.client.models.generate_content(model=GEMINI_MODEL, contents=contents, config=config)
+                return self.client.models.generate_content(model=self.model, contents=contents, config=config)
             except errors.APIError as exc:
                 if exc.code not in RETRY_CODES:
                     raise AgentError(f"Gemini API error: {exc}") from exc  # a bad request won't get better

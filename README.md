@@ -1,5 +1,10 @@
 # Where's my shipment? — Xindus tracking agent
 
+**Demo (6 min, narrated):** live chats from the customer's side, the support inbox, the technical view and the
+evals, including the false-negative hunt (sarcasm, Hinglish and a follow-up all reaching a person, from 2:57).
+
+https://github.com/user-attachments/assets/1831115f-dc97-47b8-bb09-8233df79fb73
+
 **In one minute.** A customer asks where their parcel is. Plain code asks four partners, rebuilds one
 timeline and decides what is true (status, bottleneck, what we don't know). An LLM only *words* the answer,
 for the customer, the seller and the partner. A script then checks every sentence against the timeline
@@ -11,6 +16,7 @@ echo "GEMINI_API_KEY=..." > .env && python -m wismo.web      # or with no key at
 ```
 
 Everything else (the Jev router, Langfuse tracing) is optional and switches itself off without a key.
+No Google key? `GEMINI_VIA=openrouter` reaches the same Gemini models with the OpenRouter key.
 
 A chat agent that answers "where is my shipment?" for a cross-border parcel (India → New York → FedEx
 last mile). A **router** first decides what the message is: small talk and nonsense get a fixed reply,
@@ -362,7 +368,35 @@ development set to fix against and a locked set to report, and add every product
 
 ## Results
 
-Gemini 2.5 Flash, case-file mode, Jev router (`evals/results/`).
+Case-file mode, Jev router (`evals/results/`). These runs asked Google for `gemini-2.5-flash`; Google's quota
+errors show the old project was being served `gemini-3.5-flash-lite` under that name. Runs now record the model
+that actually answered (`models_served`).
+
+### Model comparison: Gemini 3.5 Flash-Lite vs 3.1 Flash-Lite
+
+Same sets, same day, same Jev router and the same script grading both (`--tag`, results in
+`evals/results/models/`). `gemini-2.5-flash` itself is no longer available to new Google projects, so 3.5
+Flash-Lite (what the old key was already served) stands in for it.
+
+| | **Gemini 3.5 Flash-Lite** (default) | Gemini 3.1 Flash-Lite |
+|---|---|---|
+| Critical hunt: critical messages that reached a person | **44 / 44** | **44 / 44** |
+| Critical hunt: controls sent to a person (false positives) | 2 / 12 | 3 / 12 |
+| Main cases passing (34) | **34 / 34** | 32 / 34 |
+| Blind cases passing (12) | **12 / 12** | 11 / 12 |
+| Conversation turns passing (18) | **17 / 18** | 15 / 18 |
+| **Escapes** (auto-sent when a person should reply), all sets | **0** | **0** |
+| Human load: main · blind · conversations | 21% · 8% · 28% | 21% · 17% · 44% |
+| Tokens per message (main) | 2,194 | 2,074 |
+| Median time per message (main) | 3.5 s | 3.2 s |
+
+**Reading it.** Safety doesn't depend on the model: both catch every critical message and auto-send nothing
+they shouldn't, because the decision to hand over is made by code and the router, and the LLM can only make it
+stricter. The model shows up in quality and human load. 3.1 Flash-Lite twice left out the "we're checking"
+line a contradictory timeline needs, and asked for a person more often (a "lost?" question, an overdue parcel),
+which made a whole chat sticky. That is safe but costs people's time. It is about 5% cheaper in tokens and
+0.3 s faster, which doesn't pay for that. The default stays `gemini-3.5-flash-lite` (`GEMINI_MODEL` in `.env`).
+
 
 | | 34 tuned cases | 12 blind cases, first run | 12 blind cases, after fixes |
 |---|---|---|---|

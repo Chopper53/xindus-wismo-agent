@@ -406,6 +406,8 @@ def main() -> int:
     parser.add_argument("--allow-escapes", action="store_true",
                         help="report escapes but fail only if a case that passed before now fails (CI runs the "
                              "critical hunt offline, where keyword stand-ins replace Jev and Gemini and miss more)")
+    parser.add_argument("--tag", help="save under results/models/<tag>-<set>.json (a model comparison run), "
+                                      "leaving the main results alone")
     args = parser.parse_args()
 
     pipeline = Pipeline(offline=args.offline)
@@ -437,16 +439,19 @@ def main() -> int:
         + (f"-{pipeline.router.name}" if args.set == "critical" else "") \
         + (f"-x{args.repeat}" if args.repeat > 1 else "")
     out = RESULTS / f"{pipeline.agent.name}-{mode}{suffix}.json"
+    if args.tag:
+        out = RESULTS / "models" / f"{args.tag}{suffix or '-main'}.json"
     report = flips(json.loads(out.read_text()) if out.exists() else None, rows)
     summary = {"agent": pipeline.agent.name, "mode": mode, "router": pipeline.router.name, **summarise(rows),
-               "flips": report}
+               "flips": report, "model": getattr(pipeline.agent, "model", None),
+               "models_served": sorted(getattr(pipeline.agent, "served", set()))}  # what actually answered
     if llm and rows:  # templates cost nothing, so the budget applies to LLM runs only
         summary["budget_checked"] = True
         summary["over_budget"] = over_budget(summary, yaml.safe_load(BUDGET.read_text()))
     print_report(f"Agent: {pipeline.agent.name} ({mode}) · Router: {pipeline.router.name} · {len(rows)} cases · "
                  "scored by script (no LLM)", rows, summary, report, llm)
     if rows:
-        RESULTS.mkdir(exist_ok=True)
+        out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps({"summary": summary, "cases": rows}, indent=1, ensure_ascii=False))
         print(f"saved {out.relative_to(Path.cwd()) if out.is_relative_to(Path.cwd()) else out}")
     escaped = summary["escapes"] and not args.allow_escapes

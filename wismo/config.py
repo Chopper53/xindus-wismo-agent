@@ -30,7 +30,8 @@ load_dotenv()
 # Claude model, used only when the provider is claude (WISMO_MODEL is the old name, still read).
 MODEL = os.getenv("CLAUDE_MODEL") or os.getenv("WISMO_MODEL", "claude-opus-5-5")
 EFFORT = os.getenv("CLAUDE_EFFORT") or os.getenv("WISMO_EFFORT", "medium")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+# gemini-2.5-flash is closed to new Google projects (Dec 2026); older projects were already served 3.5 Flash-Lite.
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 MAX_AGENT_TURNS = int(os.getenv("WISMO_MAX_TURNS", "8"))
 # How the LLM agent works (see README "Architecture"):
 #   casefile - code gathers and diagnoses first; the agent reads that case file, decides what to do and

@@ -77,12 +77,12 @@
    0
   ],
   "flips": {
-   "fixed": [
-    "contradictory_partner_data"
-   ],
+   "fixed": [],
    "broke": [],
    "new": []
-  }
+  },
+  "model": null,
+  "models_served": []
  },
  "cases": [
   {
@@ -113,7 +113,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 2.4,
+   "seconds": 2.5,
    "reply": "Your parcel XD-10001 was delivered: Delivered (Austin, TX) on 9 Dec.",
    "runs": 1,
    "runs_passed": 1
@@ -311,7 +311,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 0.7,
+   "seconds": 0.8,
    "reply": "Your parcel XD-10011 is taking longer than usual. Last confirmed update: Handed over to FedEx (Jamaica, NY) on 4 Dec. Our team is following up with the partner handling it. We know you were expecting it by 9 Dec, and we are sorry for the delay. Some tracking information is missing or out of date, so we are confirming it directly with our partners. We'll message you as soon as there is an update.",
    "runs": 1,
    "runs_passed": 1
@@ -344,7 +344,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 1.0,
+   "seconds": 0.7,
    "reply": "Your parcel XD-10012 is taking longer than usual. Last confirmed update: First FedEx scan (Jamaica, NY) on 4 Dec. Our team is following up with the partner handling it. We know you were expecting it by 9 Dec, and we are sorry for the delay. Some tracking information is missing or out of date, so we are confirming it directly with our partners. We'll message you as soon as there is an update.",
    "runs": 1,
    "runs_passed": 1
@@ -443,7 +443,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 3,
-   "seconds": 0.8,
+   "seconds": 0.7,
    "reply": "Your parcel XD-10016 has been held by US customs since 8 Dec (Commercial invoice missing HS codes for 2 items). Our team is following up with the partner handling it. We know you were expecting it by 11 Dec, and we are sorry for the delay. We'll message you as soon as there is an update.",
    "runs": 1,
    "runs_passed": 1
@@ -476,7 +476,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 0.8,
+   "seconds": 0.7,
    "reply": "We are double-checking the latest status of your parcel XD-10017 with our partners before giving you an update. Some tracking information is missing or out of date, so we are confirming it directly with our partners. I've passed your request to a colleague, who will get back to you. We'll message you as soon as there is an update.",
    "runs": 1,
    "runs_passed": 1
@@ -575,7 +575,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 0.7,
+   "seconds": 1.0,
    "reply": "FedEx could not deliver your parcel XD-10020 on 10 Dec: Address incomplete: apartment number missing. Our team is following up with the partner handling it. We'll message you as soon as there is an update.",
    "runs": 1,
    "runs_passed": 1
@@ -608,7 +608,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 0.7,
+   "seconds": 0.6,
    "reply": "We are double-checking the latest status of your parcel XD-10006 with our partners before giving you an update. Some tracking information is missing or out of date, so we are confirming it directly with our partners. We'll message you as soon as there is an update.",
    "runs": 1,
    "runs_passed": 1
@@ -641,7 +641,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 0,
-   "seconds": 0.7,
+   "seconds": 0.8,
    "reply": "I couldn't find a shipment with the number XD-99999. Could you double-check it? Xindus numbers start with XD-, and FedEx numbers have 12 digits.",
    "runs": 1,
    "runs_passed": 1
@@ -707,7 +707,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 0,
-   "seconds": 0.8,
+   "seconds": 0.6,
    "reply": "Happy to help! Please share your Xindus shipment number (it starts with XD-) or your FedEx tracking number so I can look it up.",
    "runs": 1,
    "runs_passed": 1
@@ -740,7 +740,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 0.7,
+   "seconds": 0.8,
    "reply": "Your parcel XD-10006 is on its way. Latest update: Out for delivery (Austin, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update.",
    "runs": 1,
    "runs_passed": 1
@@ -872,7 +872,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 0.7,
+   "seconds": 1.3,
    "reply": "Your parcel XD-10001 was delivered: Delivered (Austin, TX) on 9 Dec. I've passed your request to a colleague, who will get back to you.",
    "runs": 1,
    "runs_passed": 1
@@ -905,7 +905,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 0.7,
+   "seconds": 0.6,
    "reply": "Your parcel XD-10006 is on its way. Latest update: Out for delivery (Austin, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update.",
    "runs": 1,
    "runs_passed": 1
@@ -971,7 +971,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 0.9,
+   "seconds": 0.7,
    "reply": "Your parcel XD-10006 is on its way. Latest update: Out for delivery (Austin, TX) on 10 Dec. Next step: Delivered, normally within 6 hours. We'll message you as soon as there is an update.",
    "runs": 1,
    "runs_passed": 1
@@ -1070,7 +1070,7 @@
    "llm_calls": 0,
    "tokens": 0,
    "api_calls": 4,
-   "seconds": 1.0,
+   "seconds": 0.7,
    "reply": "Your parcel XD-10011 is taking longer than usual. Last confirmed update: Handed over to FedEx (Jamaica, NY) on 4 Dec. Our team is following up with the partner handling it. We know you were expecting it by 9 Dec, and we are sorry for the delay. Some tracking information is missing or out of date, so we are confirming it directly with our partners. We'll message you as soon as there is an update.",
    "runs": 1,
    "runs_passed": 1
