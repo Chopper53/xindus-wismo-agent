@@ -125,7 +125,7 @@ def at_a_glance():
            badge=3, line_size=12.5)
     s.arrow([(270, 225), (328, 225)], "#DB2777")
     # partners
-    s.text(580, 452, "PARTNERS ASKED", 12, MUTED, 700, "middle")
+    s.text(345, 452, "PARTNERS ASKED", 12, MUTED, 700)
     for i, (name, sub) in enumerate([("Xindus", "pickup · India"), ("Airline", "flight"),
                                      ("US customs", "broker"), ("FedEx", "last mile")]):
         x = 345 + i * 122
@@ -184,7 +184,7 @@ def architecture():
             s.arrow([(x + 200, 515), (x + 226, 515)], "#475569")
     s.arrow([(320, 358), (320, 396)], "#2563EB", "each message")
     # external services
-    s.text(40, 650, "OUTSIDE SERVICES", 12, MUTED, 700)
+    s.text(844, 703, "OUTSIDE SERVICES", 12, MUTED, 700, "middle")
     ext = [("Jev via OpenRouter", "typed intent · 8 s timeout", 160),
            ("4 partner APIs", "Xindus · airline · broker · FedEx", 388),
            ("Gemini (or Claude)", "75 s · 3 retries · 5.5 min cap", 616),
